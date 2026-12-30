@@ -47,7 +47,7 @@ button{border-radius:3px;text-transform:uppercase}button.on,#go{background:#fff;
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-const $=id=>document.getElementById(id),N=240,W=20,LAPS=2,T=THREE;
+const $=id=>document.getElementById(id),N=240,W=28,LAPS=2,T=THREE;
 const MAPS=[
 {n:'Desert',sky:0xf2c792,a:[190,135,75],b:[238,200,135],road:[115,92,72],rough:.92,vary:.1,bump:3,grip:5,k:3,amp:.16,rip:.25},
 {n:'Ice',sky:0xbfdcf0,a:[130,180,220],b:[238,248,255],road:[105,145,180],rough:.22,vary:.45,bump:1.5,grip:1.3,k:2,amp:.25,rip:0},
@@ -111,10 +111,31 @@ function build(){
  const kerb=new T.BoxGeometry(1,.5,3),red=flat(0xd62828),white=flat(0xffffff);
  for(const[mat,from]of[[red,2],[white,0]]){const l=[];for(let i=from;i<N;i+=4)for(const o of[-W/2-.5,W/2+.5]){const p=side(i,o);l.push([p[0],.25,p[1],1,head(i)])}inst(kerb,mat,l).userData.keep=1}
  put(new T.BoxGeometry(W,.05,2),white,P(0)[0],.15,P(0)[1]).rotation.y=head(0);
- decorate();
+ decorate();markings();mountains(m);
  const cg=new T.CylinderGeometry(1.2,1.2,.3,16),gold=new T.MeshStandardMaterial({color:0xffc400,emissive:0x664400});
  coins=[];for(let i=15;i<N;i+=12){const p=side(i,(hash(i,7)-.5)*12),o=put(cg,gold,p[0],1.4,p[1]);o.rotation.x=Math.PI/2;coins.push(o)}occlusion();
 }
+
+// painted edge and lane lines
+function markings(){
+ const paint=new T.MeshStandardMaterial({color:0xf4f4ee,roughness:.6}),geo=new T.BoxGeometry(.35,.03,1);
+ for(const[o,step,len]of[[-W/2+1,1,1.02],[W/2-1,1,1.02],[-W/6,4,.45],[W/6,4,.45]])for(let i=0;i<N;i+=step){
+  const a=side(i,o),b=side(i+(step>1?2:1),o),d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  put(geo,paint,(a[0]+b[0])/2,.15,(a[1]+b[1])/2).rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);scene.children[scene.children.length-1].scale.z=d*len}}
+
+// ring of rocky mountains on the horizon, coloured to match the track
+function mountains(m){
+ const A=256,B=24,pos=[],col=[],uv=[],idx=[],sky=new T.Color(m.sky),low=new T.Color(...m.a.map(v=>v/255)),rock=new T.Color(0x6e665e),snow=new T.Color(0xf4f7ff),c=new T.Color();
+ for(let j=0;j<=B;j++)for(let i=0;i<=A;i++){const u=(i%A)/A,v=j/B,an=u*6.28318,r=480+v*330,
+   h=Math.sin(Math.PI*v)**1.3*(35+210*Math.max(0,fbm(u,.37)-.3))*(.6+.8*fbm((u*6)%1,v)),y=h-8;
+  pos.push(Math.cos(an)*r,y,Math.sin(an)*r);uv.push(i/A*40,v*6);
+  c.copy(low).lerp(rock,clamp((y-10)/35,0,1));if(sel!==0)c.lerp(snow,clamp((y-75)/30,0,1));c.lerp(sky,.3);col.push(c.r,c.g,c.b)}
+ for(let j=0;j<B;j++)for(let i=0;i<A;i++){const k=j*(A+1)+i;idx.push(k,k+1,k+A+1,k+1,k+A+2,k+A+1)}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const x=canvas(256,256),d=x.createImageData(256,256);
+ for(let y=0;y<256;y++)for(let i=0;i<256;i++){const k=(y*256+i)*4,n=150+110*fbm(i/256,y/256);d.data[k]=d.data[k+1]=d.data[k+2]=n;d.data[k+3]=255}
+ x.putImageData(d,0,0);const t=new T.CanvasTexture(x.canvas);t.wrapS=t.wrapT=T.RepeatWrapping;
+ put(g,new T.MeshLambertMaterial({map:t,vertexColors:true,side:T.DoubleSide,fog:false}),0,0,0)}
 
 // image-based lighting: a sky shader baked into an environment map per track
 const pm=new T.PMREMGenerator(R),envs={};
@@ -257,7 +278,7 @@ $('quit').onclick=()=>{build();menu()};
 $('go').onclick=()=>{
  build();const c=CARS[S.car],p=side(-3,-4);
  me={x:p[0],z:p[1],h:head(-3),vx:0,vz:0,prev:N-3,prog:-3,m:car(c.c,c.cab,c)};
- rivals=[[4,48,0xe8e8e8,-3],[-4,52,0xf2b705,-6],[4,56,0x2f6fe4,-6]].map(([off,sp,col,s])=>({off,sp,s,m:car(col,2)}));
+ rivals=[[4,48,0xe8e8e8,-3],[-4,52,0xf2b705,-6],[4,56,0x2f6fe4,-6]].map(([off,sp,col,s])=>({off,sp,s,m:car(col,2,{model:'rival.glb',heavy:1})}));
  cockpit(me.m);gear();interior(me.m);lamps();shine(me.m);cd=3;state='race';for(const k in K)K[k]=0;$('menu').hidden=true;$('hud').hidden=$('pad').hidden=false;
 };
 
@@ -476,7 +497,7 @@ function weather(dt){
  if(state==='race'){aim.copy(me.m.position);if(s>.3)$('info').textContent+=sel?', Snowstorm':', Sandstorm';if(cd<=0){me.x+=vx*s*.12*dt;me.z+=vz*s*.12*dt}}
  for(const l of suns){l.target.position.copy(aim);l.position.copy(aim).addScaledVector(SUN,300);l.target.updateMatrixWorld()}
  if(!scene.userData.lit){scene.userData.lit=1;scene.traverse(o=>{if(!o.isMesh||o.material.isShaderMaterial)return;o.receiveShadow=true;
-  if(o.isInstancedMesh&&o.parent!==grass){o.castShadow=true;if(o.material.alphaTest)o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:o.material.map,alphaTest:.45})}})}}
+  if(o.isInstancedMesh&&o.parent!==grass&&!o.parent.userData.noShadow){o.castShadow=true;if(o.material.alphaTest)o.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:o.material.map,alphaTest:.45})}})}}
 
 // arcade handling: nitro, drift, ramps and barrel rolls
 let nos=1,ramps=[];
@@ -578,7 +599,7 @@ function effects(t){
  slow+=dt;if(++count===60){if(!S.low&&slow>1.7&&ratio>1){ratio=Math.max(1,ratio-.25);R.setPixelRatio(ratio);onresize()}slow=count=0}
  if(sparks.parent!==scene)scene.add(sparks);
  if(state==='menu'&&show)show.userData.w.forEach(w=>w.rotation.x+=dt*3);
- if(s>10&&!me.y){const d=near(me.x,me.z)[1],wet=d<W/2&&puddle(me.x,me.z),off=d>W/2+1;
+ if(s>10&&!me.y){const d=isWorld()?0:near(me.x,me.z)[1],wet=d<W/2&&puddle(me.x,me.z),off=d>W/2+1;
   if(wet||off||K.d)for(const x of[-1.05,1.05])emit(me.m.localToWorld(new T.Vector3(x,.2,-1.7)),wet?0xcfe6ff:off?[0xc9a36a,0xffffff,0x6b7f3a,0x888888][sel]:0xbbbbbb,wet?5:1.5,wet?14:-1)}
  for(let i=0;i<FX;i++){if(fa[i]<=0)continue;fa[i]-=dt*1.3;fv[i*4+1]-=fv[i*4+3]*dt;for(let k=0;k<3;k++)fp[i*3+k]+=(fv[i*4+k]+Math.sin(t*8+i*(k+1.7))*1.5)*dt}
  for(const k in fg.attributes)fg.attributes[k].needsUpdate=true;
@@ -633,15 +654,173 @@ function hud(){
  const now=performance.now(),racing=state==='race';ticks++;
  if(now-since>500){$('fps').textContent=Math.round(ticks*1000/(now-since))+' FPS';ticks=0;since=now}
  $('mini').hidden=!racing;if(!racing)return;
- const boost=me.flame.visible;me.glow.color.set(boost?0x44bbff:0xff2020);me.glow.intensity=boost?3:K.b?2.5:0;
+ const boost=me.flame.visible;me.glow.color.set(boost?me.fc:0xff2020);me.glow.intensity=boost?3:K.b?2.5:0;
  if(ticks%3)return;
+ if(isWorld()){const c=$('mini').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,120,90);return worldMap(c)}
  const c=$('mini').getContext('2d');c.fillStyle='#000';c.fillRect(0,0,120,90);c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();pts.forEach(p=>c.lineTo(60+p[0]*.2,45+p[1]*.2));c.closePath();c.stroke();
  const dot=(x,z,r,col)=>{c.fillStyle=col;c.beginPath();c.arc(60+x*.2,45+z*.2,r,0,7);c.fill()};
  rivals.forEach(r=>dot(r.m.position.x,r.m.position.z,3,'#888'));dot(me.x,me.z,5,'#fff')}
 
+// ---------- per-car nitro flames ----------
+const FLAMES=[0x22e5ff,0xff7a18,0x6dff3a,0xff2bd6,0xa35bff,0x2f6bff,0xff2a2a],flameT={value:0};
+function flameMat(color){return new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide,uniforms:{t:flameT,c:{value:new T.Color(color)}},
+ vertexShader:'uniform float t;varying float a;varying vec2 q;void main(){vec3 p=position;a=clamp(-p.z/2.4,0.,1.);p.x+=sin(t*31.+p.z*7.)*.09*a;p.y+=cos(t*27.+p.z*9.)*.09*a;p.xy*=1.+.22*sin(t*45.+p.z*11.)*a;q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+ fragmentShader:'uniform float t;uniform vec3 c;varying float a;varying vec2 q;void main(){float n=sin(q.x*31.4+t*22.)*sin(a*18.-t*38.)*.5+.5;float al=(1.-a)*(.55+.65*n);gl_FragColor=vec4(mix(vec3(1.),c,smoothstep(0.,.4,a)),al);}'})}
+function flames(){
+ me.flame.clear();const color=FLAMES[S.car%FLAMES.length];me.fc=color;
+ for(const x of[-.5,.5])for(const[r,l]of[[.26,2.4],[.13,1.5]])put(new T.ConeGeometry(r,l,16,10,true).rotateX(-Math.PI/2).translate(0,0,-l/2),flameMat(color),x,0,0,me.flame);
+ $('nos').firstChild.style.background='#'+new T.Color(color).getHexString()}
+
+// ---------- open world moon bridge ----------
+MOODS.moon={sun:[-50,48,-70],col:0xaac4ff,i:.85,hemi:0x7788cc,hi:.5,sky:0x0a1230,glow:0x35477a,hw:.5,fog:0x0b1228,bloom:.3};
+VENUES.push({title:'Moon Bridge (open world)',t:3,mood:'moon',world:1,sky:0x101a38});
+const isWorld=()=>!!VENUES[venue].world,BLOCKS=[],WM={};
+for(const side_ of[-1,1])for(let i=0;i<4;i++)for(let j=0;j<4;j++)BLOCKS.push({x:side_*(420+i*80),z:-142.5+j*95,hx:26,hz:33,market:i===0&&j===1});
+const open_=(x,z)=>(Math.abs(x)<=382&&Math.abs(z)<=20.5)||(Math.abs(x)>=378&&Math.abs(x)<=697.5&&Math.abs(z)<=187&&!BLOCKS.some(b=>b.market?stall(b,x,z):Math.abs(x-b.x)<b.hx+.3&&Math.abs(z-b.z)<b.hz+.3));
+const stall=(b,x,z)=>[-15,0,15].some(dx=>[-24,-12,0,12,24].some(dz=>Math.abs(x-b.x-dx)<4.5&&Math.abs(z-b.z-dz)<2.5));
+let people=[],crowd=null,moon,water,rain,pole,rainT=0,wet=0,raining=false;
+
+function facade(base,win,cols,rows,ww,wh,seed){const x=canvas(128,256),e=canvas(128,256);x.fillStyle=base;x.fillRect(0,0,128,256);e.fillRect(0,0,128,256);
+ for(let k=0;k<1500;k++){x.fillStyle=`rgba(0,0,0,${hash(k,seed)*.18})`;x.fillRect(hash(k,seed+1)*128,hash(k,seed+2)*256,3,2)}
+ for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const on=hash(i+seed,j+9)>.55,px=(i+.5)*128/cols-ww/2,py=(j+.5)*256/rows-wh/2,c=on?win[(i+j+seed)%win.length]:'#111a2a';
+  x.fillStyle='#ccc';x.fillRect(px-2,py-2,ww+4,wh+4);x.fillStyle=c;x.fillRect(px,py,ww,wh);if(on){e.fillStyle=c;e.fillRect(px,py,ww,wh)}}
+ return new T.MeshStandardMaterial({map:new T.CanvasTexture(x.canvas),emissive:0x999999,emissiveMap:new T.CanvasTexture(e.canvas),roughness:base==='#1b2b45'?.15:.8,metalness:base==='#1b2b45'?.6:0})}
+function stripes(a,b){const x=canvas(128,32);for(let i=0;i<8;i++){x.fillStyle=i%2?a:b;x.fillRect(i*16,0,16,32)}return new T.MeshStandardMaterial({map:new T.CanvasTexture(x.canvas),roughness:.7,side:T.DoubleSide})}
+function glowTex(){const x=canvas(64),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(x.canvas)}
+function assets(){if(WM.ok)return;WM.ok=1;
+ const roof=flat(0x22252d);
+ WM.types=[facade('#1b2b45',['#8fe8ff','#e8f6ff'],6,18,15,9,1),facade('#7a3b2e',['#ffd27a','#ffb45a'],4,9,16,18,2),facade('#b9ad93',['#ffe3a0','#9fe0ff'],3,4,28,36,3),facade('#4a4f63',['#ffd977','#ff8ad8'],5,14,14,12,4)].map(m=>[m,roof]);
+ Object.assign(WM,roadMats());
+ WM.glow=glowTex();WM.stripes=[stripes('#d7263d','#f4f1de'),stripes('#1b998b','#f4f1de'),stripes('#f46036','#2e294e')]}
+// flat slab with texture tiled by world size
+function slab(x0,x1,z0,z1,y,mat,tile,thick=0){const g=new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2).translate((x0+x1)/2,y,(z0+z1)/2),p=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/tile,p.getZ(i)/tile);
+ if(thick)put(new T.BoxGeometry(x1-x0,thick,z1-z0),flat(0x3a3f4b),(x0+x1)/2,y-thick/2-.05,(z0+z1)/2);return put(g,mat,0,0,0)}
+function glows(list,size,color){const g=new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute(list.flat(),3));const p=new T.Points(g,new T.PointsMaterial({map:WM.glow,color,size,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));scene.add(p);return p}
+
+function buildWorld(){
+ assets();const V=VENUES[venue],m=Object.assign({},MAPS[sel],V);mood=MOODS[V.mood];SUN.set(...mood.sun).normalize();cells={};
+ if(scene)scene.traverse(o=>{if(o.isInstancedMesh){o.dispose&&o.dispose();o.geometry.dispose()}});
+ scene=new T.Scene();scene.background=new T.Color(m.sky);scene.fog=new T.Fog(m.sky,150,600);light(m);
+ pts=[];for(let i=0;i<N;i++){const a=i/N*6.28318;pts.push([Math.cos(a)*300,Math.sin(a)*8])}
+ seg=0;pts.forEach((p,i)=>seg+=Math.hypot(P(i+1)[0]-p[0],P(i+1)[1]-p[1])/N);
+ rings=[];grass=null;coins=[];
+
+ weatherBuild();
+
+ // deck, city ground and reflective wet layer
+ const deck=slab(-382,382,-22,22,.12,WM.road,18,2);
+ const walkG=[];for(const s of[-1,1]){const x0=s<0?-700:380,x1=s<0?-380:700;slab(x0,x1,-190,190,.12,WM.road,18,10);mirrorPatch(x0,x1,-190,190)}
+ mirrorPatch(-380,380,-21,21);
+ const white=flat(0xe9e9df),yellow=flat(0xf2c14e),dash=[],lane=[];
+ for(let x=-376;x<=376;x+=9){dash.push([x,.16,-10,[4,.04,.3],0],[x,.16,10,[4,.04,.3],0]);lane.push([x,.16,0,[9,.04,.35],0])}
+ const cube1=new T.BoxGeometry(1,1,1);inst(cube1,white,dash);inst(cube1,yellow,lane);
+
+ // bridge: railings, piers, towers, cables
+ const red=new T.MeshStandardMaterial({color:0xb8412f,roughness:.45,metalness:.5}),rail=[],posts=[],piers=[],lights=[];
+ for(const z of[-22,22]){for(let x=-378;x<=378;x+=6)posts.push([x,1,z,[.25,1.9,.25],0]);for(let x=-360;x<=360;x+=40)rail.push([x,1.9,z,[40,.22,.3],0],[x,1.1,z,[40,.14,.2],0])}
+ for(let x=-340;x<=340;x+=85)piers.push([x,-7,0,[10,14,30],0]);
+ inst(cube1,red,posts);inst(cube1,red,rail);inst(cube1,flat(0x59606e),piers);
+ for(const x of[-180,180]){for(const z of[-24,24])put(new T.BoxGeometry(5,82,4),red,x,31,z);for(const y of[34,52,70])put(new T.BoxGeometry(3.5,3,48),red,x,y,0);lights.push([x,74,-24],[x,74,24])}
+ const sag=x=>Math.abs(x)<180?14+56*(x/180)**2:70-64*(Math.abs(x)-180)/200;
+ for(const z of[-24,24]){const c=[];for(let x=-380;x<=380;x+=20)c.push(new T.Vector3(x,sag(x),z));
+  put(new T.TubeGeometry(new T.CatmullRomCurve3(c),160,.55,8),red,0,0,0);
+  for(let x=-370;x<=370;x+=10){const h=sag(x);put(new T.CylinderGeometry(.12,.12,h,5),red,x,h/2,z);lights.push([x,h,z])}}
+ glows(lights,3.2,0xffcf8a);
+
+ // city blocks
+ const walks=[],counters=[],canopy=[[],[],[]],legs=[],crates=[],fruit=[[],[],[]],red_=[];
+ BLOCKS.forEach((b,n)=>{walks.push([b.x,.2,b.z,[b.hx*2,.3,b.hz*2],0]);
+  if(b.market){for(let i=0;i<3;i++)for(let j=0;j<5;j++){const x=b.x-15+i*15,z=b.z-24+j*12,c=(i+j)%3;
+    counters.push([x,.9,z,[7,1.2,3],0]);canopy[c].push([x,3.7,z,[8,.25,4.6],0]);for(const dx of[-3.6,3.6])legs.push([x+dx,2.1,z-1.8,[.18,3.2,.18],0]);
+    for(let k=0;k<3;k++){crates.push([x-2.2+k*2.2,1.75,z,[1.6,.5,1.4],0]);for(let f=0;f<5;f++)fruit[(k+c)%3].push([x-2.7+k*2.2+f*.27,2.15,z+hash(f,k)-.5,.28,0])}}
+   return}
+  });
+ inst(cube1,WM.walk,walks);cityBuild(BLOCKS);curbs(BLOCKS);crosswalks();edgeWalls();
+ canopy.forEach((l,i)=>inst(cube1,WM.stripes[i],l));
+ inst(cube1,flat(0x7a4a28),counters);inst(cube1,flat(0x333844),legs);inst(cube1,flat(0x9a6a38),crates);
+ const ball=new T.SphereGeometry(1,8,6);[0xe63946,0xff9f1c,0x80b918].forEach((c,i)=>inst(ball,flat(c),fruit[i]));
+
+ farSkyline();
+ // street lamps with pools of light, and fire hydrants
+ const poles=[],arms=[],bulbs=[],halo=[],pools=[],hyd=[],top=[],side2=[];
+ const lamp=(x,z,dz)=>{poles.push([x,4.3,z,[.3,8.4,.3],0]);arms.push([x,8.4,z+dz,[.2,.2,2.2],0]);bulbs.push([x,8.2,z+dz*2,.45,0]);halo.push([x,8.2,z+dz*2]);pools.push([x,.19,z+dz*4,1,0])};
+ for(let x=-350;x<=350;x+=35){lamp(x,-21,1);lamp(x+17,21,-1)}
+ for(const b of BLOCKS){for(const s of[-1,1])for(const dx of[-18,18])lamp(b.x+dx,b.z+s*(b.hz-1),s);
+  for(const s of[-1,1]){const x=b.x+s*(b.hx-1.2),z=b.z+s*9;hyd.push([x,.95,z,[1,1.3,1],0]);top.push([x,1.65,z,.42,0]);side2.push([x,1.15,z,[1.6,1,1],0])}}
+ inst(cube1,flat(0x2b2f38),poles);inst(cube1,flat(0x2b2f38),arms);inst(ball,new T.MeshBasicMaterial({color:0xfff0c4}),bulbs);glows(halo,9,0xffc46b);
+ const decal=new T.PlaneGeometry(14,14).rotateX(-Math.PI/2);inst(decal,new T.MeshBasicMaterial({map:WM.glow,color:0xffb257,transparent:true,opacity:.28,depthWrite:false,blending:T.AdditiveBlending}),pools);
+ const hr=flat(0xd5202a);inst(new T.CylinderGeometry(.38,.45,1,10),hr,hyd);inst(ball,hr,top);inst(new T.CylinderGeometry(.2,.2,.8,8).rotateZ(Math.PI/2),flat(0xf2c14e),side2);
+
+ // people walking the pavements
+ people=[];BLOCKS.forEach((b,n)=>{for(let k=0;k<5;k++)people.push({b,s:hash(n,k)*1000,v:(hash(k,n)>.5?1:-1)*(1.1+hash(n,k+5)),in:b.market?18+k:2.6+(k%2)})});
+ peopleBuild();
+
+ // full moon, stars and rain
+ const mc=canvas(256);mc.fillStyle='#f4f1e4';mc.fillRect(0,0,256,256);for(let k=0;k<90;k++){mc.fillStyle=`rgba(120,120,135,${.08+hash(k,4)*.2})`;mc.beginPath();mc.arc(hash(k,1)*256,hash(k,2)*256,3+hash(k,3)**3*30,0,7);mc.fill()}
+ moon=put(new T.SphereGeometry(30,32,24),new T.MeshBasicMaterial({map:new T.CanvasTexture(mc.canvas),fog:false}),0,0,0);
+ const halo2=new T.Sprite(new T.SpriteMaterial({map:WM.glow,color:0x9bb8ff,transparent:true,opacity:.55,depthWrite:false,fog:false,blending:T.AdditiveBlending}));halo2.scale.set(210,210,1);moon.add(halo2);
+ const st=[];for(let k=0;k<900;k++){const a=hash(k,7)*6.28,e=.08+hash(k,8)*1.4;st.push([Math.cos(a)*Math.cos(e)*900,Math.sin(e)*900,Math.sin(a)*Math.cos(e)*900])}
+ const stars=glows(st,6,0xdfe8ff);stars.material.fog=false;stars.material.sizeAttenuation=false;stars.material.size=3;
+ raining=Math.random()<.5;rainT=20+Math.random()*15;wet=raining?1:0;cells={}}
+function mirrorPatch(x0,x1,z0,z1){
+ if(!WM.patch||WM.patch.parent!==scene){WM.patch=new T.Group();scene.add(WM.patch);mirror=WM.patch}
+ put(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2).translate((x0+x1)/2,.12,(z0+z1)/2),mirMat,0,.01,0,WM.patch)}
+
+// flat billboard images stand in for distant buildings; they always turn to the camera
+let far=[];
+function farSkyline(){
+ if(!WM.far)WM.far=[0,1,2,3].map(n=>{const x=canvas(128,256),top=30+n*22;x.fillStyle='#141b34';
+  x.fillRect(14,top,100,256-top);if(n&1)x.fillRect(44,top-24,40,24);if(n===2)x.fillRect(62,0,4,top);
+  for(let i=0;i<8;i++)for(let j=0;j<26;j++){const y=top+8+j*9;if(y<250&&hash(i+n*9,j)>.68){x.fillStyle=['#ffd98a','#9fe6ff','#ff9ad5'][(i+j+n)%3];x.fillRect(20+i*12,y,6,4)}}
+  return new T.MeshBasicMaterial({map:new T.CanvasTexture(x.canvas),alphaTest:.5,fog:false,side:T.DoubleSide})});
+ far=[];const geo=new T.PlaneGeometry(1,1).translate(0,.5,0);
+ for(let k=0;k<150;k++){const sx=k%2?1:-1,end=k%3===0;
+  const x=sx*(end?730+hash(k,51)*170:390+hash(k,52)*420),z=end?(hash(k,53)-.5)*560:(k%4<2?1:-1)*(230+hash(k,54)*170);
+  const o=put(geo,WM.far[k%4],x,-9,z);o.scale.set(30+hash(k,55)*25,50+hash(k,56)**2*120,1);far.push(o)}}
+
+const dummy=new T.Object3D();
+function worldUpdate(dt,t){
+ far.forEach(o=>o.rotation.y=Math.atan2(cam.position.x-o.position.x,cam.position.z-o.position.z));
+ moon.position.copy(cam.position).addScaledVector(SUN,750);
+ rainT-=dt;if(rainT<0){raining=!raining;rainT=(raining?22:18)+Math.random()*18}
+ wet+=((raining?1:0)-wet)*Math.min(1,dt*.5);
+ mirMat.uniforms.k.value=.22+wet*.75;
+ scene.fog.near=260-160*wet;scene.fog.far=1100-550*wet;
+ if(state==='race'&&wet>.5)$('info').textContent+=', Raining';
+ peopleUpdate(t);weatherUpdate(dt,t)}
+
+function worldRace(dt){
+ const m=MAPS[sel],c=CARS[S.car],lv=S.up[S.car],top=c.top+lv*5;
+ cd-=dt;const go=cd<=0;$('big').textContent=cd>0?Math.ceil(cd):cd>-1?'Go':'';
+ let s=Math.sin(me.h),k=Math.cos(me.h),f=me.vx*s+me.vz*k,lat=me.vx*k-me.vz*s;
+ const boost=go&&K.n&&nos>.01;if(go){if(K.g||boost)f+=(c.acc+lv*3)*(boost?2:1)*dt;if(K.b)f-=40*dt}
+ f-=f*(K.g||boost?.05:.6)*dt;f=clamp(f,-14,top*1.3);if(!boost&&f>top)f=Math.max(top,f-60*dt);
+ const slide=K.d&&f>20;lat*=Math.exp(-m.grip*(slide?.25:1-wet*.3)*dt);
+ me.vx=s*f+k*lat;me.vz=k*f-s*lat;
+ const nx=me.x+me.vx*dt,nz=me.z+me.vz*dt;
+ if(open_(nx,nz)){me.x=nx;me.z=nz}else if(open_(nx,me.z)){me.x=nx;me.vz*=-.2}else if(open_(me.x,nz)){me.z=nz;me.vx*=-.2}else{me.vx*=-.3;me.vz*=-.3}
+ me.h+=((K.l|0)-(K.r|0))*1.9*(slide?1.5:1)*clamp(f/15,-1,1)*dt;arcade(dt,f,boost,slide);view(dt,f);
+ $('info').textContent=`Free roam, $${S.cash}`;$('spd').textContent=Math.round(Math.abs(f)*4)+' km/h'}
+function worldMap(c){const X=x=>60+x*.08,Z=z=>45+z*.08;c.fillStyle='#355';c.fillRect(X(-700),Z(-190),320*.08,380*.08);c.fillRect(X(380),Z(-190),320*.08,380*.08);c.fillRect(X(-380),45-2,760*.08,4);c.fillStyle='#fff';c.beginPath();c.arc(X(me.x),Z(me.z),3,0,7);c.fill()}
+
+const trackBuild=build;build=()=>{const w=isWorld();R.toneMapping=w?T.ACESFilmicToneMapping:T.NoToneMapping;R.toneMappingExposure=w?1.35:1;w?buildWorld():trackBuild()};
+const trackRace=race;race=dt=>isWorld()?worldRace(dt):trackRace(dt);
+$('go').addEventListener('click',()=>{flames();if(!isWorld())return;
+ rivals.forEach(r=>scene.remove(r.m));rivals=[];ramps=[];
+ scene.children.filter(o=>o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===6&&o.geometry.parameters.depth===5).forEach(o=>scene.remove(o));
+ Object.assign(me,{x:-300,z:8,h:Math.PI/2});cam.position.set(-310,5,8)});
+
 build();menu();cam.position.set(0,120,330);
 let last=0;
 (function loop(t=0){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05)||0;last=t;
- if(state==='race')race(dt);else showroom(t);weather(dt);
+ flameT.value=t/1000;if(state==='race')race(dt);else showroom(t);weather(dt);if(isWorld())worldUpdate(dt,t);
  draw()})();
-</script></body></html>
+</script>
+<script src="roads.js"></script>
+<script src="weather.js"></script>
+<script src="city.js"></script>
+<script src="people.js"></script>
+<script src="camera.js"></script>
+<script src="audio.js"></script>
+</body></html>
