@@ -53,12 +53,12 @@ const MAPS=[
 {n:'Ice',sky:0xbfdcf0,a:[130,180,220],b:[238,248,255],road:[105,145,180],rough:.22,vary:.45,bump:1.5,grip:1.3,k:2,amp:.25,rip:0},
 {n:'Grass',sky:0x8fc8ff,a:[35,85,30],b:[105,165,55],road:[62,64,70],rough:.85,vary:.2,bump:4,grip:7,k:4,amp:.12,rip:0},
 {n:'City',sky:0xaebccb,a:[105,105,108],b:[150,150,148],road:[95,95,98],rough:.85,vary:.15,bump:2,grip:7,k:4,amp:.1,rip:0}];
-const CARS=[{n:'Street MK4',model:'assets/car1.glb',by:'Black Snow (CC BY 4.0)',c:0x0f9d8a,top:58,acc:24,cab:2.3,price:0},{n:'Bavaria GT Lite',model:'assets/car2.glb',by:'3D Cars Studio (CC BY 4.0, reduced)',c:0x7b3fe4,top:68,acc:29,cab:1.6,price:2000},
+const CARS=[{n:'Street MK4',model:'car1.glb',by:'Black Snow (CC BY 4.0)',c:0x0f9d8a,top:58,acc:24,cab:2.3,price:0},{n:'Bavaria GT Lite',model:'car2.glb',by:'3D Cars Studio (CC BY 4.0, reduced)',c:0x7b3fe4,top:68,acc:29,cab:1.6,price:2000},
 {n:'Bolt Hatch',c:0xe8731c,top:62,acc:30,cab:2.6,H:1.95,price:1200},
 {n:'Meteor RS',c:0xb87333,top:74,acc:33,cab:1.6,wing:1,price:3500},
 {n:'Zephyr X',c:0x15296b,top:82,acc:37,cab:1.4,H:1.62,f:.35,low:.9,price:5000},
-{n:'Molsheim W16',model:'assets/car6.glb',by:'attix84work (CC BY-NC 4.0, reduced)',c:0xf2f0ea,top:90,acc:41,cab:1.3,H:1.58,f:.4,low:.88,wing:1,price:8000},
-{n:'Bavaria GT Heavy',model:'assets/bmw_heavy/scene.gltf',by:'3D Cars Studio (CC BY 4.0)',heavy:1,as:1,c:0x7b3fe4,top:68,acc:29,cab:1.6,price:2000}];
+{n:'Molsheim W16',model:'car6.glb',by:'attix84work (CC BY-NC 4.0, reduced)',c:0xf2f0ea,top:90,acc:41,cab:1.3,H:1.58,f:.4,low:.88,wing:1,price:8000},
+{n:'Bavaria GT Heavy',model:'scene.gltf',by:'3D Cars Studio (CC BY 4.0)',heavy:1,as:1,c:0x7b3fe4,top:68,acc:29,cab:1.6,price:2000}];
 let S={cash:500,own:[0],car:0,up:[0,0]},sel=0;
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('ttr')))}catch(e){}
 S.up=CARS.map((_,i)=>S.up[i]||0);
@@ -193,7 +193,7 @@ function car(col,cab,spec={}){
  details(box,shell,wheels,dark,rim);wheels.forEach(batch);batch(shell);g.userData={shell,w:wheels,paint,rim,glass};g.traverse(o=>{if(o.isMesh&&o.material!==shMat&&o.material!==glass)o.castShadow=o.receiveShadow=true});if(spec.model)useModel(g,spec);return g}
 
 // downloaded car models, loaded when first needed; the built-in car shows until then or if a file is missing
-const MODELS={},FLIP={}; // e.g. FLIP['assets/car6.glb']=true if that car faces backwards
+const MODELS={},FLIP={}; // e.g. FLIP['car6.glb']=true if that car faces backwards
 function useModel(g,spec){
  const url=spec.model,e=MODELS[url]||(MODELS[url]={wait:[]});
  const apply=g=>{const u=g.userData;u.shell.clear();u.w=[];
@@ -285,7 +285,7 @@ function race(dt){
 }
 
 // optional photoscanned textures from an assets folder
-function scan(mat,name){new T.TextureLoader().load('assets/'+name+'.jpg',t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.copy(mat.map.repeat);t.anisotropy=8;mat.map=t});return mat}
+function scan(mat,name){new T.TextureLoader().load(''+name+'.jpg',t=>{t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.copy(mat.map.repeat);t.anisotropy=8;mat.map=t});return mat}
 
 // geometry clipmap terrain with texture splatting
 const ss=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)},AMP=[9,6,7,0];
