@@ -1106,6 +1106,9 @@ const TRACKS=[["song1.m4a", 84, 109], ["song2.mp3", 15, 40], ["song3.mp3", 37, 6
 const player=new Audio(),clip=new Audio();let on=false,track=0,edit=-1,primed=false;
 const mb=document.createElement('button');mb.textContent='Music';$('quit').before(mb);
 const load=i=>{player.src=TRACKS[i][0]};load(0);
+for(const s of[player,clip])s.addEventListener('error',()=>{if(!s.getAttribute('src'))return;const f=s.getAttribute('src').split('#')[0];
+ let d=$('songerr');if(!d){d=document.body.appendChild(document.createElement('div'));d.id='songerr';d.style.cssText='position:fixed;left:8px;right:8px;top:45%;z-index:99;background:#900;color:#fff;padding:8px;text-align:center;pointer-events:none'}
+ d.textContent='Cannot load '+f+'. Check it is uploaded next to index.html.';setTimeout(()=>d.textContent='',5000)});
 player.onended=()=>{track=(track+1)%TRACKS.length;load(track);if(on)player.play().catch(()=>{})};
 mb.onclick=()=>{on=!on;mb.textContent=on?'Mute':'Music';on?player.play().catch(()=>{}):player.pause()};
 $('go').addEventListener('click',()=>{if(primed)return;primed=true;clip.src=TRACKS[0][0];clip.muted=true;clip.play().then(()=>{if(edit<0)clip.pause();clip.muted=false}).catch(()=>{primed=false})});
