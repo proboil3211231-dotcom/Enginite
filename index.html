@@ -1100,6 +1100,7 @@ build=()=>{sky.hidden=!isWorld();nightBuild();if(isWorld()&&daytime&&moon)moon.v
 sky.onclick=()=>{daytime=!daytime;Object.assign(MOODS.moon,daytime?DAY:NIGHT);world.sky=daytime?0x9cc8f0:0x101a38;sky.textContent=daytime?'Night':'Day';
  const{x,z,h}=me;$('go').click();Object.assign(me,{x,z,h})};
 build();
+{
 // music button plays full songs; AFK cinematic shots play each song's main part: [file, start, end]
 const TRACKS=[["song1.m4a", 84, 109], ["song2.mp3", 15, 40], ["song3.mp3", 37, 62], ["song4.mp3", 69, 94], ["song5.mp3", 76, 101], ["song6.mp3", 16, 41]];
 const player=new Audio(),clip=new Audio();let on=false,track=0,edit=-1,primed=false;
@@ -1116,5 +1117,6 @@ setInterval(()=>{const afk=state==='race'&&afkStart>0&&!document.hidden;
  else if(afk&&(clip.currentTime>=TRACKS[edit][2]||clip.ended)){clip.currentTime=TRACKS[edit][1];clip.play().catch(()=>{})}
  if(!afk&&on&&player.paused)player.play().catch(()=>{});
  was=afk},200);
+}
 </script>
 </body></html>
