@@ -1110,7 +1110,14 @@ for(const s of[player,clip])s.addEventListener('error',()=>{if(!s.getAttribute('
  let d=$('songerr');if(!d){d=document.body.appendChild(document.createElement('div'));d.id='songerr';d.style.cssText='position:fixed;left:8px;right:8px;top:45%;z-index:99;background:#900;color:#fff;padding:8px;text-align:center;pointer-events:none'}
  d.textContent='Cannot load '+f+'. Check it is uploaded next to index.html.';setTimeout(()=>d.textContent='',5000)});
 player.onended=()=>{track=(track+1)%TRACKS.length;load(track);if(on)player.play().catch(()=>{})};
-mb.onclick=()=>{on=!on;mb.textContent=on?'Mute':'Music';on?player.play().catch(()=>{}):player.pause()};
+const note=document.body.appendChild(document.createElement('div'));
+note.style.cssText='position:fixed;left:8px;right:8px;top:55%;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:6px;text-align:center;pointer-events:none';note.hidden=true;
+let why='',timer;
+mb.onclick=()=>{on=!on;why='';mb.textContent=on?'Mute':'Music';on?player.play().catch(e=>why=e.name):player.pause();
+ clearInterval(timer);note.hidden=!on;let n=0;
+ timer=setInterval(()=>{const s=player.currentSrc.split('/').pop()||'no file';
+  note.textContent=`v3 | ${s} | ${player.paused?'paused':'playing'} ${player.currentTime.toFixed(0)}s | ready ${player.readyState}/4 | error ${player.error?player.error.code:why||'none'}`;
+  if(++n>20||!on){clearInterval(timer);note.hidden=true}},500)};
 $('go').addEventListener('click',()=>{if(primed)return;primed=true;clip.src=TRACKS[0][0];clip.muted=true;clip.play().then(()=>{if(edit<0)clip.pause();clip.muted=false}).catch(()=>{primed=false})});
 let turnNo=0,was=false;
 setInterval(()=>{const afk=state==='race'&&afkStart>0&&!document.hidden;
