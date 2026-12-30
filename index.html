@@ -52,7 +52,7 @@ d.textContent='GAME ERROR: '+(e.message||('could not load '+(e.target&&e.target.
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
-const $=id=>document.getElementById(id),N=240,W=28,LAPS=2,T=THREE;
+const $=id=>document.getElementById(id),N=240,W=36,LAPS=2,T=THREE;
 const MAPS=[
 {n:'Desert',sky:0xf2c792,a:[190,135,75],b:[238,200,135],road:[115,92,72],rough:.92,vary:.1,bump:3,grip:5,k:3,amp:.16,rip:.25},
 {n:'Ice',sky:0xbfdcf0,a:[130,180,220],b:[238,248,255],road:[105,145,180],rough:.22,vary:.45,bump:1.5,grip:1.3,k:2,amp:.25,rip:0},
@@ -263,8 +263,8 @@ function view(dt,f){
  u.shell.visible=!inside;u.cab.visible=inside;
  const spin=v=>clamp(v*dt/.55,-.23,.23);u.w.forEach(w=>w.rotation.x+=spin(f));if(cd<=0)rivals.forEach(r=>r.m.userData.w.forEach(w=>w.rotation.x+=spin(r.sp)));
  turn+=(((K.r|0)-(K.l|0))*1.3-turn)*Math.min(1,dt*10);u.wheel.rotation.z=turn;
- if(inside){cam.position.copy(at(-.4,1.7,-.45));cam.lookAt(at(-.4,1.38,5));u.dash(Math.round(Math.abs(f)*4))}
- else{cam.position.lerp(at(0,3.1,-7),1-Math.exp(-14*dt));cam.lookAt(me.x,g.position.y+1.6,me.z)}}
+ if(inside){cam.position.copy(at(-.4,1.7,-.45));cam.lookAt(at(-.4+5*Math.sin(OY),1.38-OP*.5,-.45+5.45*Math.cos(OY)));u.dash(Math.round(Math.abs(f)*4))}
+ else{cam.position.lerp(at(-7*Math.sin(OY),3.1+OP,-7*Math.cos(OY)),1-Math.exp(-14*dt));cam.lookAt(me.x,g.position.y+1.6,me.z)}}
 
 const K={},KEYS={ArrowUp:'g',w:'g',ArrowDown:'b',s:'b',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',' ':'n',Shift:'d'};
 onkeydown=e=>{if(e.target.tagName==='INPUT')return;const k=KEYS[e.key];if(k){K[k]=1;e.preventDefault()}};onkeyup=e=>K[KEYS[e.key]]=0;oncontextmenu=e=>e.preventDefault();
@@ -292,7 +292,7 @@ function race(dt){
  cd-=dt;const go=cd<=0;$('big').textContent=cd>0?Math.ceil(cd):cd>-1?'Go':'';
  let s=Math.sin(me.h),k=Math.cos(me.h),f=me.vx*s+me.vz*k,lat=me.vx*k-me.vz*s;
  const [i,dist]=near(me.x,me.z),off=dist>W/2+1;
- const boost=go&&K.n&&nos>.01;if(go){if(K.g||boost)f+=(c.acc+lv*3)*(boost?2:1)*dt;if(K.b)f-=40*dt}
+ const boost=go&&K.n&&nos>.01;if(go){if(K.g||boost)f+=(c.acc+lv*3)*(boost?2:1)*.6*dt;if(K.b)f-=40*dt}
  f-=f*(K.g||boost?.05:.6)*dt;f=clamp(f,-14,top*1.3);if(!boost&&f>top)f=Math.max(top,f-60*dt);if(off&&f>top*.45)f-=(f-top*.45)*3*dt;
  const slide=K.d&&f>20;lat*=Math.exp(-m.grip*(slide?.25:1)*dt);
  me.vx=s*f+k*lat;me.vz=k*f-s*lat;me.x+=me.vx*dt;me.z+=me.vz*dt;
@@ -678,7 +678,7 @@ function flames(){
  $('nos').firstChild.style.background='#'+new T.Color(color).getHexString()}
 
 // ---------- open world moon bridge ----------
-MOODS.moon={sun:[-50,48,-70],col:0xaac4ff,i:.85,hemi:0x7788cc,hi:.5,sky:0x0a1230,glow:0x35477a,hw:.5,fog:0x0b1228,bloom:.3};
+MOODS.moon={sun:[-15,32,-90],col:0xaac4ff,i:.85,hemi:0x7788cc,hi:.5,sky:0x0a1230,glow:0x35477a,hw:.5,fog:0x0b1228,bloom:.3};
 VENUES.push({title:'Moon Bridge (open world)',t:3,mood:'moon',world:1,sky:0x101a38});
 const isWorld=()=>!!VENUES[venue].world,BLOCKS=[],WM={};
 for(const side_ of[-1,1])for(let i=0;i<4;i++)for(let j=0;j<4;j++)BLOCKS.push({x:side_*(420+i*80),z:-142.5+j*95,hx:26,hz:33,market:i===0&&j===1});
@@ -800,7 +800,7 @@ function worldRace(dt){
  const m=MAPS[sel],c=CARS[S.car],lv=S.up[S.car],top=c.top+lv*5;
  cd-=dt;const go=cd<=0;$('big').textContent=cd>0?Math.ceil(cd):cd>-1?'Go':'';
  let s=Math.sin(me.h),k=Math.cos(me.h),f=me.vx*s+me.vz*k,lat=me.vx*k-me.vz*s;
- const boost=go&&K.n&&nos>.01;if(go){if(K.g||boost)f+=(c.acc+lv*3)*(boost?2:1)*dt;if(K.b)f-=40*dt}
+ const boost=go&&K.n&&nos>.01;if(go){if(K.g||boost)f+=(c.acc+lv*3)*(boost?2:1)*.6*dt;if(K.b)f-=40*dt}
  f-=f*(K.g||boost?.05:.6)*dt;f=clamp(f,-14,top*1.3);if(!boost&&f>top)f=Math.max(top,f-60*dt);
  const slide=K.d&&f>20;lat*=Math.exp(-m.grip*(slide?.25:1-wet*.3)*dt);
  me.vx=s*f+k*lat;me.vz=k*f-s*lat;
@@ -1045,12 +1045,12 @@ function flutter(strength){let t=fx.c.currentTime+.03,gap=.042;for(let i=0;i<10;
 function pops(n){const now=fx.c.currentTime;for(let i=0;i<n;i++){const t=now+.08+Math.random()*.55;burst(t,170+Math.random()*120,1,.9,.09,'lowpass');burst(t,2600,1,.18,.03)}}
 const GEARS=[0,62,108,158,212,272,500];
 function engineUpdate(dt){
- if(!fx)return;const on=state==='race',v=on?Math.hypot(me.vx,me.vz)*4:0,gas=on&&cd<=0&&!!(K.g||(K.n&&nos>.01));
+ if(!fx)return;const on=state==='race',v=on?Math.hypot(me.vx,me.vz)*4:0,gas=on&&!!(K.g||(K.n&&nos>.01));
  let gear=fx.gear;if(v>GEARS[gear+1]&&gear<5)gear++;else if(gear>0&&v<GEARS[gear]*.86)gear--;
  const span=(v-GEARS[gear]*.55)/(GEARS[gear+1]-GEARS[gear]*.55),target=v<5?(gas?3500:900):2200+clamp(span,0,1)*5400+(gas?300:0);
  const lifted=fx.gas&&!gas,shifted=gear>fx.gear;
  if(on&&(lifted||shifted)&&fx.boost>.4&&fx.rpm>3800){flutter(fx.boost);if(lifted||Math.random()<.5)pops(2+Math.random()*4|0);fx.boost*=.3}
- fx.gear=gear;fx.gas=gas;fx.rpm+=(target-fx.rpm)*Math.min(1,dt*9);
+ fx.gear=gear;fx.gas=gas;fx.rpm+=(target-fx.rpm)*Math.min(1,dt*(cd>0?3.5:7));if(on&&S.car===0&&lifted&&fx.rpm>3000){flutter(1);pops(7)};
  fx.boost+=((gas&&fx.rpm>2800?1:0)-fx.boost)*Math.min(1,dt*(gas?1.3:6));
  const f=fx.rpm/20,set=(p,x)=>p.setTargetAtTime(x,fx.c.currentTime,.03),load=gas?1:.35;
  set(fx.fire.frequency,f);set(fx.sub.frequency,f/2);set(fx.half.frequency,f*.75+2);
@@ -1062,5 +1062,59 @@ addEventListener('pointerdown',engineStart,{capture:true});addEventListener('key
 let audioClock=performance.now();
 (function tick(){requestAnimationFrame(tick);const now=performance.now(),dt=Math.min(.05,(now-audioClock)/1000);audioClock=now;engineUpdate(dt)})();
 build();menu();
+</script>
+<style>
+:root:root:root{--card:#161512f2;--fg:#f6f1e7;--btn:#2a2823;--acc:#ff9f1c}
+#card{border:0;border-top:4px solid var(--acc);border-radius:14px}
+button{border-radius:10px}button.on,#go{background:var(--acc);color:#161512}
+#pad button,#hud button{border-color:#ff9f1c99}#nos i{background:var(--acc)}
+</style>
+<script>
+let OY=0,OP=0,drag=null;
+R.domElement.style.touchAction='none';
+R.domElement.addEventListener('pointerdown',e=>drag={id:e.pointerId,x:e.clientX,y:e.clientY});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;OY+=(e.clientX-drag.x)*.008;OP=clamp(OP+(e.clientY-drag.y)*.02,-1.8,5);drag.x=e.clientX;drag.y=e.clientY});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(drag&&e.pointerId===drag.id)drag=null});
+// suspension: body dips, squats and leans on springs
+const sus={p:0,pv:0,r:0,rv:0,f:0},baseView=view;
+view=function(dt,f){
+ const a=dt?clamp((f-sus.f)/dt,-45,45):0;sus.f=f;
+ const turning=((K.l|0)-(K.r|0))*Math.min(1,Math.abs(f)/40);
+ sus.pv+=((-a*.0014-sus.p)*90-sus.pv*9)*dt;sus.p+=sus.pv*dt;
+ sus.rv+=((turning*.06-sus.r)*80-sus.rv*8)*dt;sus.r+=sus.rv*dt;
+ const s=me.m.userData.shell;s.rotation.x=sus.p;s.rotation.z=sus.r;
+ s.position.y=Math.sin(performance.now()/45)*Math.min(.018,Math.abs(f)*.0003);
+ baseView(dt,f)};
+// more building styles
+const baseAssets=assets;
+assets=function(){if(WM.ok)return;baseAssets();const roof=WM.types[0][1];
+ [['#d8d3c8',['#ffefc0'],5,8,14,20],['#2f5d50',['#d8ffe9','#ffe08a'],4,12,20,12],['#8c5a3c',['#ffc978'],3,7,24,22],
+  ['#22303a',['#bfefff'],2,16,54,9],['#c9785d',['#fff0d0'],6,6,10,26]].forEach((t,i)=>WM.types.push([facade(...t,i+7),roof]))};
+// day and night in the open world
+const NIGHT=Object.assign({},MOODS.moon),DAY={sun:[60,70,-60],col:0xfff4e0,i:1.1,hemi:0xffffff,hi:.6,sky:0x9cc8f0,glow:0xffffff,hw:0,fog:0xbcd4ea,bloom:.03};
+let daytime=false;
+const sky=document.createElement('button');sky.textContent='Day';$('quit').before(sky);
+const world=VENUES[VENUES.length-1];
+const nightBuild=build;
+build=()=>{sky.hidden=!isWorld();nightBuild();if(isWorld()&&daytime&&moon)moon.visible=false};
+sky.onclick=()=>{daytime=!daytime;Object.assign(MOODS.moon,daytime?DAY:NIGHT);world.sky=daytime?0x9cc8f0:0x101a38;sky.textContent=daytime?'Night':'Day';
+ const{x,z,h}=me;$('go').click();Object.assign(me,{x,z,h})};
+build();
+// music button plays full songs; AFK cinematic shots play each song's main part: [file, start, end]
+const TRACKS=[["song1.m4a", 84, 109], ["song2.mp3", 15, 40], ["song3.mp3", 37, 62], ["song4.mp3", 69, 94], ["song5.mp3", 76, 101], ["song6.mp3", 16, 41]];
+const player=new Audio(),clip=new Audio();let on=false,track=0,edit=-1,primed=false;
+const mb=document.createElement('button');mb.textContent='Music';$('quit').before(mb);
+const load=i=>{player.src=TRACKS[i][0]};load(0);
+player.onended=()=>{track=(track+1)%TRACKS.length;load(track);if(on)player.play().catch(()=>{})};
+mb.onclick=()=>{on=!on;mb.textContent=on?'Mute':'Music';on?player.play().catch(()=>{}):player.pause()};
+$('go').addEventListener('click',()=>{if(primed)return;primed=true;clip.src=TRACKS[0][0];clip.muted=true;clip.play().then(()=>{if(edit<0)clip.pause();clip.muted=false}).catch(()=>{primed=false})});
+let turnNo=0,was=false;
+setInterval(()=>{const afk=state==='race'&&afkStart>0&&!document.hidden;
+ if(document.hidden){player.pause();clip.pause();was=false;return}
+ if(afk&&!was){edit=turnNo++%TRACKS.length;player.pause();clip.muted=false;clip.src=TRACKS[edit][0]+'#t='+TRACKS[edit][1];clip.play().catch(()=>{})}
+ else if(!afk&&was){edit=-1;clip.pause()}
+ else if(afk&&(clip.currentTime>=TRACKS[edit][2]||clip.ended)){clip.currentTime=TRACKS[edit][1];clip.play().catch(()=>{})}
+ if(!afk&&on&&player.paused)player.play().catch(()=>{});
+ was=afk},200);
 </script>
 </body></html>
