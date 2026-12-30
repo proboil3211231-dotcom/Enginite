@@ -198,8 +198,10 @@ function useModel(g,spec){
  const url=spec.model,e=MODELS[url]||(MODELS[url]={wait:[]});
  const apply=g=>{const u=g.userData;u.shell.clear();u.w=[];
   const m=e.car.clone();m.traverse(o=>{if(o.isMesh){o.castShadow=!spec.heavy;o.receiveShadow=true;if(!S.low)for(const q of[].concat(o.material))q.envMap=cubeRT.texture}});u.shell.add(m)};
+ const say=t=>{const el=$('credit');if(el&&CARS[pick].model===url)el.textContent=t};
  if(e.car)return apply(g);
- e.wait.push(g);if(e.wait.length>1||!T.GLTFLoader)return;
+ e.wait.push(g);if(e.wait.length>1)return;
+ if(!T.GLTFLoader){say('Model loader did not download. Check your internet and reload.');return}
  new T.GLTFLoader().load(url,file=>{
   const m=file.scene,seen=new Set;
   m.traverse(o=>{if(o.isMesh)for(const q of[].concat(o.material)){if(seen.has(q))continue;seen.add(q);
@@ -208,8 +210,8 @@ function useModel(g,spec){
   const turned=new T.Group();turned.add(m);turned.rotation.y=(size.x>size.z?Math.PI/2:0)+(FLIP[url]?Math.PI:0);
   const fit=new T.Group();fit.add(turned);fit.scale.setScalar(4.9/Math.max(size.x,size.z));
   box=new T.Box3().setFromObject(fit);const c=box.getCenter(new T.Vector3());fit.position.set(-c.x,-box.min.y,-c.z);
-  e.car=new T.Group();e.car.add(fit);e.wait.forEach(apply);e.wait=[];
- },undefined,()=>console.log(url+' not loaded, using built-in car'))}
+  e.car=new T.Group();e.car.add(fit);e.wait.forEach(apply);e.wait=[];say('3D model loaded: '+spec.by);
+ },p=>say('Loading 3D model: '+(p.loaded/1e6).toFixed(1)+' MB'),err=>{e.wait=[];say('Could not load '+url+': '+(err&&err.message||(err&&err.target&&err.target.status)||'unknown error'))})}
 
 // interior view (right-hand drive)
 function cockpit(g){
