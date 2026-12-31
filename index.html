@@ -44,12 +44,390 @@ button{border-radius:3px;text-transform:uppercase}button.on,#go{background:#fff;
 <div id="menu"><div id="card"><h1>Tri Terrain Racer</h1><p id="msg"></p>
 <div class="row" id="maps"></div><div class="row" id="cars"></div><div id="stats"></div><p id="credit" style="font-size:11px"></p><div class="row" id="buy"></div><div class="row"><button id="up"></button></div>
 <button id="go">Start race</button><div class="row"><button id="gfx"></button><button id="adm">Admin</button></div><div id="panel" hidden><div class="row"><input id="code" placeholder="Admin code" autocomplete="off"><button id="ok">Activate</button></div><div class="row" id="tools" hidden><button id="all">Unlock all</button><button id="inf">Endless nitro</button><button id="reset">Reset</button></div></div></div></div>
+<script>addEventListener('error',e=>{if(String(e.target&&e.target.src).includes('gstatic.com/firebasejs'))e.stopImmediatePropagation()},true)</script>
 <script>
 addEventListener('error',e=>{let d=document.getElementById('err');if(d)return;d=document.body.appendChild(document.createElement('div'));d.id='err';
 d.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#900;color:#fff;font:12px monospace;padding:8px;border-radius:6px';
 d.textContent='GAME ERROR: '+(e.message||('could not load '+(e.target&&e.target.src)))+(e.lineno?' (line '+e.lineno+')':'')},true);
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>// This file is part of meshoptimizer library and is distributed under the terms of MIT License.
+// Copyright (C) 2016-2024, by Arseny Kapoulkine (arseny.kapoulkine@gmail.com)
+var MeshoptSimplifier = (function () {
+	'use strict';
+	// Built with clang version 18.1.2
+	// Built from meshoptimizer 0.22
+	var wasm =
+		'b9H79Tebbbe9Hk9Geueu9Geub9Gbb9Gsuuuuuuuuuuuu99uueu9Gvuuuuub9Gvuuuuue999Gquuuuuuu99uueu9Gwuuuuuu99ueu9Giuuue999Gluuuueu9GiuuueuizsdilvoirwDbqqbeqlve9Weiiviebeoweuecj:Pdkr:Tewo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bbz9TW79O9V9Wt9F79P9T9W29P9M95bl8E9TW79O9V9Wt9F79P9T9W29P9M959x9Pt9OcttV9P9I91tW7bvQ9TW79O9V9Wt9F79P9T9W29P9M959q9V9P9Ut7boX9TW79O9V9Wt9F79P9T9W29P9M959t9J9H2Wbra9TW79O9V9Wt9F9V9Wt9P9T9P96W9wWVtW94SWt9J9O9sW9T9H9Wbwl79IV9RbDDwebcekdmxq;UMesdbk:kfvKue99euY99Qu8Jjjjjbc;W;qb9Rgs8Kjjjjbcbhzascxfcbc;Kbz:ljjjb8AdnabaeSmbabaeadcdtz:kjjjb8AkdnamcdGTmbalcrfci4gHcbyd;S1jjbHjjjjbbheascxfasyd2gOcdtfaeBdbasaOcefBd2aecbaHz:ljjjbhAcbhlcbhednadTmbcbhlabheadhHinaAaeydbgOci4fgCaCRbbgCceaOcrGgOtV86bbaCcu7aO4ceGalfhlaeclfheaHcufgHmbkcualcdtalcFFFFi0Ehekaecbyd;S1jjbHjjjjbbhzascxfasyd2gecdtfazBdbasaecefBd2alcd4alfhOcehHinaHgecethHaeaO6mbkcbhXcuaecdtgOaecFFFFi0Ecbyd;S1jjbHjjjjbbhHascxfasyd2gCcdtfaHBdbasaCcefBd2aHcFeaOz:ljjjbhQdnadTmbaecufhCcbhLinabaXcdtfgKydbgAc:v;t;h;Ev2hOcbhedndninaQaOaCGgOcdtfgYydbgHcuSmeazaHcdtfydbaASmdaecefgeaOfhOaeaC9nmbxdkkazaLcdtfaABdbaYaLBdbaLhHaLcefhLkaKaHBdbaXcefgXad9hmbkkaQcbyd;O1jjbH:bjjjbbasasyd2cufBd2kcualcefgecdtaecFFFFi0Ecbyd;S1jjbHjjjjbbh8Aascxfasyd2gecdtfa8ABdbasa8ABdlasaecefBd2cuadcitadcFFFFe0Ecbyd;S1jjbHjjjjbbhEascxfasyd2gecdtfaEBdbasaEBdwasaecefBd2asclfabadalcbz:cjjjbcualcdtg3alcFFFFi0Eg5cbyd;S1jjbHjjjjbbhQascxfasyd2gecdtfaQBdbasaecefBd2a5cbyd;S1jjbHjjjjbbh8Eascxfasyd2gecdtfa8EBdbasaecefBd2alcd4alfhOcehHinaHgecethHaeaO6mbkcbhLcuaecdtgOaecFFFFi0Ecbyd;S1jjbHjjjjbbhHascxfasyd2gCcdtfaHBdbasaCcefBd2aHcFeaOz:ljjjbhXdnalTmbavcd4hCaecufhHinaLhednazTmbazaLcdtfydbhekaiaeaC2cdtfgeydlgOcH4aO7c:F:b:DD2aeydbgOcH4aO7c;D;O:B8J27aeydwgecH4ae7c:3F;N8N27aHGheaLcdth8FdndndndndnazTmbaza8FfhKcbhOinaXaecdtfgYydbgAcuSmlaiazaAcdtfydbaC2cdtfaiaKydbaC2cdtfcxz:ojjjbTmiaOcefgOaefaHGheaOaH9nmbxdkkaiaLaC2cdtfhKcbhOinaXaecdtfgYydbgAcuSmiaiaAaC2cdtfaKcxz:ojjjbTmdaOcefgOaefaHGheaOaH9nmbkkcbhYkaYydbgecu9hmekaYaLBdbaLhekaQa8FfaeBdbaLcefgLal9hmbkcbhea8EhHinaHaeBdbaHclfhHalaecefge9hmbkcbheaQhHa8EhOindnaeaHydbgCSmbaOa8EaCcdtfgCydbBdbaCaeBdbkaHclfhHaOclfhOalaecefge9hmbkkcbhaaXcbyd;O1jjbH:bjjjbbasasyd2cufBd2alcbyd;S1jjbHjjjjbbhXascxfasyd2gecdtfaXBdbasaecefBd2a5cbyd;S1jjbHjjjjbbheascxfasyd2gHcdtfaeBdbasaHcefBd2a5cbyd;S1jjbHjjjjbbhHascxfasyd2gOcdtfaHBdbasaOcefBd2aecFea3z:ljjjbhhaHcFea3z:ljjjbhgdnalTmbaEcwfh8Jindna8AaagOcefgacdtfydbgCa8AaOcdtgefydbgHSmbaCaH9Rh8FaEaHcitfh3agaefh8KahaefhLcbhAindndna3aAcitfydbgYaO9hmbaLaOBdba8KaOBdbxekdna8AaYcdtg8LfgeclfydbgHaeydbgeSmbaEaecitgCfydbaOSmeaHae9Rh8Maecu7aHfhKa8JaCfhHcbheinaKaeSmeaecefheaHydbhCaHcwfhHaCaO9hmbkaea8M6mekaga8LfgeaOaYaeydbcuSEBdbaLaYaOaLydbcuSEBdbkaAcefgAa8F9hmbkkaaal9hmbkaQhHa8EhOaghCahhAcbheindndnaeaHydbgY9hmbdnaeaOydbgY9hmbaAydbhYdnaCydbgKcu9hmbaYcu9hmbaXaefcb86bbxikaXaefhLdnaeaKSmbaeaYSmbaLce86bbxikaLcl86bbxdkdnaea8EaYcdtgKfydb9hmbdnaCydbgLcuSmbaeaLSmbaAydbg8FcuSmbaea8FSmbagaKfydbg3cuSmba3aYSmbahaKfydbgKcuSmbaKaYSmbdnaQaLcdtfydbgYaQaKcdtfydb9hmbaYaQa8FcdtfydbgKSmbaKaQa3cdtfydb9hmbaXaefcd86bbxlkaXaefcl86bbxikaXaefcl86bbxdkaXaefcl86bbxekaXaefaXaYfRbb86bbkaHclfhHaOclfhOaCclfhCaAclfhAalaecefge9hmbkdnaqTmbdndnazTmbazheaQhHalhOindnaqaeydbfRbbTmbaXaHydbfcl86bbkaeclfheaHclfhHaOcufgOmbxdkkaQhealhHindnaqRbbTmbaXaeydbfcl86bbkaqcefhqaeclfheaHcufgHmbkkaQhealhOaXhHindnaXaeydbfRbbcl9hmbaHcl86bbkaeclfheaHcefhHaOcufgOmbkkamceGTmbaXhealhHindnaeRbbce9hmbaecl86bbkaecefheaHcufgHmbkkcualcx2alc;v:Q;v:Qe0Ecbyd;S1jjbHjjjjbbhaascxfasyd2gecdtfaaBdbasaecefBd2aaaialavazz:djjjbh8NdndnaDmbcbhycbh8Jxekcbh8JawhecbhHindnaeIdbJbbbb9ETmbasc;Wbfa8JcdtfaHBdba8Jcefh8JkaeclfheaDaHcefgH9hmbkcua8Jal2gecdtaecFFFFi0Ecbyd;S1jjbHjjjjbbhyascxfasyd2gecdtfayBdbasaecefBd2alTmba8JTmbarcd4hLdnazTmba8JcdthicbhYayhKinaoazaYcdtfydbaL2cdtfhAasc;WbfheaKhHa8JhOinaHaAaeydbcdtgCfIdbawaCfIdbNUdbaeclfheaHclfhHaOcufgOmbkaKaifhKaYcefgYal9hmbxdkka8JcdthicbhYayhKinaoaYaL2cdtfhAasc;WbfheaKhHa8JhOinaHaAaeydbcdtgCfIdbawaCfIdbNUdbaeclfheaHclfhHaOcufgOmbkaKaifhKaYcefgYal9hmbkkcualc8S2gHalc;D;O;f8U0EgCcbyd;S1jjbHjjjjbbheascxfasyd2gOcdtfaeBdbasaOcefBd2aecbaHz:ljjjbhqdndndndna8JTmbaCcbyd;S1jjbHjjjjbbhvascxfasyd2gecdtfavBdbcehOasaecefBd2avcbaHz:ljjjb8Acua8Jal2gecltgHaecFFFFb0Ecbyd;S1jjbHjjjjbbhrascxfasyd2gecdtfarBdbasaecefBd2arcbaHz:ljjjb8AadmexikcbhvadTmecbhrkcbhAabhHindnaaaHclfydbgYcx2fgeIdbaaaHydbgKcx2fgOIdbg8P:tgIaaaHcwfydbgLcx2fgCIdlaOIdlg8R:tg8SNaCIdba8P:tgRaeIdla8R:tg8UN:tg8Va8VNa8UaCIdwaOIdwg8W:tg8XNa8SaeIdwa8W:tg8UN:tg8Sa8SNa8UaRNa8XaIN:tgIaINMM:rgRJbbbb9ETmba8VaR:vh8VaIaR:vhIa8SaR:vh8SkaqaQaKcdtfydbc8S2fgea8SaR:rgRa8SNNg8UaeIdbMUdbaeaIaRaINg8YNg8XaeIdlMUdlaea8VaRa8VNg8ZNg80aeIdwMUdwaea8Ya8SNg8YaeIdxMUdxaea8Za8SNg81aeIdzMUdzaea8ZaINg8ZaeIdCMUdCaea8SaRa8Va8WNa8Sa8PNa8RaINMM:mg8RNg8PNg8SaeIdKMUdKaeaIa8PNgIaeId3MUd3aea8Va8PNg8VaeIdaMUdaaea8Pa8RNg8PaeId8KMUd8KaeaRaeIdyMUdyaqaQaYcdtfydbc8S2fgea8UaeIdbMUdbaea8XaeIdlMUdlaea80aeIdwMUdwaea8YaeIdxMUdxaea81aeIdzMUdzaea8ZaeIdCMUdCaea8SaeIdKMUdKaeaIaeId3MUd3aea8VaeIdaMUdaaea8PaeId8KMUd8KaeaRaeIdyMUdyaqaQaLcdtfydbc8S2fgea8UaeIdbMUdbaea8XaeIdlMUdlaea80aeIdwMUdwaea8YaeIdxMUdxaea81aeIdzMUdzaea8ZaeIdCMUdCaea8SaeIdKMUdKaeaIaeId3MUd3aea8VaeIdaMUdaaea8PaeId8KMUd8KaeaRaeIdyMUdyaHcxfhHaAcifgAad6mbkcbhiabhKinabaicdtfhYcbhHinaXaYaHc:G1jjbfydbcdtfydbgOfRbbhedndnaXaKaHfydbgCfRbbgAc99fcFeGcpe0mbaeceSmbaecd9hmekdnaAcufcFeGce0mbahaCcdtfydbaO9hmekdnaecufcFeGce0mbagaOcdtfydbaC9hmekdnaAcv2aefcj1jjbfRbbTmbaQaOcdtfydbaQaCcdtfydb0mekJbbacJbbacJbbjZaeceSEaAceSEh8ZdnaaaYaHc:K1jjbfydbcdtfydbcx2fgeIdwaaaCcx2fgAIdwg8R:tg8VaaaOcx2fgLIdwa8R:tg8Sa8SNaLIdbaAIdbg8W:tgIaINaLIdlaAIdlg8U:tgRaRNMMg8PNa8Va8SNaeIdba8W:tg80aINaRaeIdla8U:tg8YNMMg8Xa8SN:tg8Va8VNa80a8PNa8XaIN:tg8Sa8SNa8Ya8PNa8XaRN:tgIaINMM:rgRJbbbb9ETmba8VaR:vh8VaIaR:vhIa8SaR:vh8SkaqaQaCcdtfydbc8S2fgea8Sa8Za8P:rNgRa8SNNg8XaeIdbMUdbaeaIaRaINg8ZNg80aeIdlMUdlaea8VaRa8VNg8PNg8YaeIdwMUdwaea8Za8SNg8ZaeIdxMUdxaea8Pa8SNg81aeIdzMUdzaea8PaINgBaeIdCMUdCaea8SaRa8Va8RNa8Sa8WNa8UaINMM:mg8RNg8PNg8SaeIdKMUdKaeaIa8PNgIaeId3MUd3aea8Va8PNg8VaeIdaMUdaaea8Pa8RNg8PaeId8KMUd8KaeaRaeIdyMUdyaqaQaOcdtfydbc8S2fgea8XaeIdbMUdbaea80aeIdlMUdlaea8YaeIdwMUdwaea8ZaeIdxMUdxaea81aeIdzMUdzaeaBaeIdCMUdCaea8SaeIdKMUdKaeaIaeId3MUd3aea8VaeIdaMUdaaea8PaeId8KMUd8KaeaRaeIdyMUdykaHclfgHcx9hmbkaKcxfhKaicifgiad6mbkdna8JTmbcbhKinJbbbbh8WaaabaKcdtfgeclfydbgLcx2fgHIdwaaaeydbgicx2fgOIdwg8Y:tgIaINaHIdbaOIdbg81:tg8Va8VNaHIdlaOIdlgB:tgRaRNMMg8Zaaaecwfydbg8Fcx2fgeIdwa8Y:tg8PNaIaIa8PNa8VaeIdba81:tg8RNaRaeIdlaB:tg8UNMMg8SN:tJbbbbJbbjZa8Za8Pa8PNa8Ra8RNa8Ua8UNMMg80Na8Sa8SN:tg8X:va8XJbbbb9BEg8XNh83a80aINa8Pa8SN:ta8XNhUa8Za8UNaRa8SN:ta8XNh85a80aRNa8Ua8SN:ta8XNh86a8Za8RNa8Va8SN:ta8XNh87a80a8VNa8Ra8SN:ta8XNh88a8Va8UNa8RaRN:tg8Sa8SNaRa8PNa8UaIN:tg8Sa8SNaIa8RNa8Pa8VN:tg8Sa8SNMM:rJbbbZNh8Sayaia8J2g3cdtfhHaya8Fa8J2gwcdtfhOayaLa8J2g8LcdtfhCa8Y:mh89aB:mh8:a81:mhZcbhAa8JhYJbbbbh8UJbbbbh8XJbbbbh8ZJbbbbh80Jbbbbh8YJbbbbh81JbbbbhBJbbbbhnJbbbbhcinasc;WbfaAfgecwfa8SaUaCIdbaHIdbg8P:tgRNa83aOIdba8P:tg8RNMgINUdbaeclfa8Sa86aRNa85a8RNMg8VNUdbaea8Sa88aRNa87a8RNMgRNUdbaecxfa8Sa89aINa8:a8VNa8PaZaRNMMMg8PNUdba8SaIa8VNNa80Mh80a8SaIaRNNa8YMh8Ya8Sa8VaRNNa81Mh81a8Sa8Pa8PNNa8WMh8Wa8SaIa8PNNa8UMh8Ua8Sa8Va8PNNa8XMh8Xa8SaRa8PNNa8ZMh8Za8SaIaINNaBMhBa8Sa8Va8VNNanMhna8SaRaRNNacMhcaHclfhHaCclfhCaOclfhOaAczfhAaYcufgYmbkavaic8S2fgeacaeIdbMUdbaeanaeIdlMUdlaeaBaeIdwMUdwaea81aeIdxMUdxaea8YaeIdzMUdzaea80aeIdCMUdCaea8ZaeIdKMUdKaea8XaeId3MUd3aea8UaeIdaMUdaaea8WaeId8KMUd8Kaea8SaeIdyMUdyavaLc8S2fgeacaeIdbMUdbaeanaeIdlMUdlaeaBaeIdwMUdwaea81aeIdxMUdxaea8YaeIdzMUdzaea80aeIdCMUdCaea8ZaeIdKMUdKaea8XaeId3MUd3aea8UaeIdaMUdaaea8WaeId8KMUd8Kaea8SaeIdyMUdyava8Fc8S2fgeacaeIdbMUdbaeanaeIdlMUdlaeaBaeIdwMUdwaea81aeIdxMUdxaea8YaeIdzMUdzaea80aeIdCMUdCaea8ZaeIdKMUdKaea8XaeId3MUd3aea8UaeIdaMUdaaea8WaeId8KMUd8Kaea8SaeIdyMUdyara3cltfhYcbhHa8JhCinaYaHfgeasc;WbfaHfgOIdbaeIdbMUdbaeclfgAaOclfIdbaAIdbMUdbaecwfgAaOcwfIdbaAIdbMUdbaecxfgeaOcxfIdbaeIdbMUdbaHczfhHaCcufgCmbkara8LcltfhYcbhHa8JhCinaYaHfgeasc;WbfaHfgOIdbaeIdbMUdbaeclfgAaOclfIdbaAIdbMUdbaecwfgAaOcwfIdbaAIdbMUdbaecxfgeaOcxfIdbaeIdbMUdbaHczfhHaCcufgCmbkarawcltfhYcbhHa8JhCinaYaHfgeasc;WbfaHfgOIdbaeIdbMUdbaeclfgAaOclfIdbaAIdbMUdbaecwfgAaOcwfIdbaAIdbMUdbaecxfgeaOcxfIdbaeIdbMUdbaHczfhHaCcufgCmbkaKcifgKad6mbkkcbhOxekcehOcbhrkcbh8FdndnamcwGg9cmbJbbbbh8ZcbhJcbhocbhCxekcbhea5cbyd;S1jjbHjjjjbbhCascxfasyd2gHcdtfaCBdbasaHcefBd2dnalTmbaChHinaHaeBdbaHclfhHalaecefge9hmbkkdnaOmbcbhiinabaicdtfhLcbhKinaQaLaKcdtgec:G1jjbfydbcdtfydbcdtfydbhHdnaCaQaLaefydbcdtfydbgOcdtfgAydbgeaOSmbinaAaCaegOcdtfgYydbgeBdbaYhAaOae9hmbkkdnaCaHcdtfgAydbgeaHSmbinaAaCaegHcdtfgYydbgeBdbaYhAaHae9hmbkkdnaOaHSmbaCaOaHaOaH0EcdtfaOaHaOaH6EBdbkaKcefgKci9hmbkaicifgiad6mbkkcbhJdnalTmbcbhYindnaQaYcdtgefydbaY9hmbaYhHdnaCaefgKydbgeaYSmbaKhOinaOaCaegHcdtfgAydbgeBdbaAhOaHae9hmbkkaKaHBdbkaYcefgYal9hmbkcbheaQhOaChHcbhJindndnaeaOydbgA9hmbdnaeaHydbgA9hmbaHaJBdbaJcefhJxdkaHaCaAcdtfydbBdbxekaHaCaAcdtfydbBdbkaOclfhOaHclfhHalaecefge9hmbkkcuaJcltgeaJcjjjjiGEcbyd;S1jjbHjjjjbbhoascxfasyd2gHcdtfaoBdbasaHcefBd2aocbaez:ljjjbhAdnalTmbaChOaahealhYinaecwfIdbh8SaeclfIdbhIaAaOydbcltfgHaeIdbaHIdbMUdbaHclfgKaIaKIdbMUdbaHcwfgKa8SaKIdbMUdbaHcxfgHaHIdbJbbjZMUdbaOclfhOaecxfheaYcufgYmbkkdnaJTmbaAheaJhHinaecxfgOIdbh8SaOcbBdbaeaeIdbJbbbbJbbjZa8S:va8SJbbbb9BEg8SNUdbaeclfgOa8SaOIdbNUdbaecwfgOa8SaOIdbNUdbaeczfheaHcufgHmbkkdnalTmbaChOaahealhYinaAaOydbcltfgHcxfgKaecwfIdbaHcwfIdb:tg8Sa8SNaeIdbaHIdb:tg8Sa8SNaeclfIdbaHclfIdb:tg8Sa8SNMMg8SaKIdbgIaIa8S9DEUdbaOclfhOaecxfheaYcufgYmbkkdnaJmbcbhJJFFuuh8ZxekaAcxfheaAhHaJhOinaHaeIdbUdbaeczfheaHclfhHaOcufgOmbkJFFuuh8ZaAheaJhHinaeIdbg8Sa8Za8Za8S9EEh8ZaeclfheaHcufgHmbkkasydlh9ednalTmba9eclfhea9eydbhAaXhHalhYcbhOincbaeydbgKaA9RaHRbbcpeGEaOfhOaHcefhHaeclfheaKhAaYcufgYmbkaOce4h8Fkcuada8F9RcifgTcx2aTc;v:Q;v:Qe0Ecbyd;S1jjbHjjjjbbhDascxfasyd2gecdtfaDBdbasaecefBd2cuaTcdtaTcFFFFi0Ecbyd;S1jjbHjjjjbbhSascxfasyd2gecdtfaSBdbasaecefBd2a5cbyd;S1jjbHjjjjbbh8Mascxfasyd2gecdtfa8MBdbasaecefBd2alcbyd;S1jjbHjjjjbbh9hascxfasyd2gecdtfa9hBdbasaecefBd2axaxNa8NJbbjZamclGEg83a83N:vhcJbbbbhndnadak9nmbdnaTci6mba8Jclth9iaDcwfh6JbbbbhBJbbbbhninasclfabadalaQz:cjjjbabh8FcbhEcbh5inaba5cdtfh3cbheindnaQa8FaefydbgOcdtgifydbgYaQa3aec:W1jjbfydbcdtfydbgHcdtgwfydbgKSmbaXaHfRbbgLcv2aXaOfRbbgAfc;a1jjbfRbbg8AaAcv2aLfg8Lc;a1jjbfRbbg8KVcFeGTmbdnaKaY9nmba8Lcj1jjbfRbbcFeGmekaAcufhYdnaAaL9hmbaYcFeGce0mbahaifydbaH9hmekdndnaAclSmbaLcl9hmekdnaYcFeGce0mbahaifydbaH9hmdkaLcufcFeGce0mbagawfydbaO9hmekaDaEcx2fgAaHaOa8KcFeGgYEBdlaAaOaHaYEBdbaAaYa8AGcb9hBdwaEcefhEkaeclfgecx9hmbkdna5cifg5ad9pmba8Fcxfh8FaEcifaT9nmekkaETmdcbhiinJbbbbJbbjZaqaQaDaicx2fgAydlgKaAydbgYaAydwgHEgLcdtfydbc8S2fgeIdyg8S:va8SJbbbb9BEaeIdwaaaYaKaHEg8Fcx2fgHIdwgRNaeIdzaHIdbg8PNaeIdaMg8Sa8SMMaRNaeIdlaHIdlg8RNaeIdCaRNaeId3Mg8Sa8SMMa8RNaeIdba8PNaeIdxa8RNaeIdKMg8Sa8SMMa8PNaeId8KMMM:lNh80JbbbbJbbjZaqaQaYcdtfydbc8S2fgeIdyg8S:va8SJbbbb9BEaeIdwaaaKcx2fgHIdwg8VNaeIdzaHIdbg8WNaeIdaMg8Sa8SMMa8VNaeIdlaHIdlg8UNaeIdCa8VNaeId3Mg8Sa8SMMa8UNaeIdba8WNaeIdxa8UNaeIdKMg8Sa8SMMa8WNaeId8KMMM:lNh8YaAcwfh3aAclfhwdna8JTmbavaYc8S2fgOIdwa8VNaOIdza8WNaOIdaMg8Sa8SMMa8VNaOIdla8UNaOIdCa8VNaOId3Mg8Sa8SMMa8UNaOIdba8WNaOIdxa8UNaOIdKMg8Sa8SMMa8WNaOId8KMMMh8SayaKa8J2cdtfhHaraYa8J2cltfheaOIdyh8Xa8JhOinaHIdbgIaIa8XNaecxfIdba8VaecwfIdbNa8WaeIdbNa8UaeclfIdbNMMMgIaIM:tNa8SMh8SaHclfhHaeczfheaOcufgOmbkavaLc8S2fgOIdwaRNaOIdza8PNaOIdaMgIaIMMaRNaOIdla8RNaOIdCaRNaOId3MgIaIMMa8RNaOIdba8PNaOIdxa8RNaOIdKMgIaIMMa8PNaOId8KMMMhIaya8Fa8J2cdtfhHaraLa8J2cltfheaOIdyh8Wa8JhOinaHIdbg8Va8Va8WNaecxfIdbaRaecwfIdbNa8PaeIdbNa8RaeclfIdbNMMMg8Va8VM:tNaIMhIaHclfhHaeczfheaOcufgOmbka80aI:lMh80a8Ya8S:lMh8YkawaKa8Fa8Ya809FgeEBdbaAaYaLaeEBdba3a8Ya80aeEUdbaicefgiaE9hmbkasc;Wbfcbcj;qbz:ljjjb8Aa6heaEhHinasc;WbfaeydbcA4cF8FGgOcFAaOcFA6EcdtfgOaOydbcefBdbaecxfheaHcufgHmbkcbhecbhHinasc;WbfaefgOydbhAaOaHBdbaAaHfhHaeclfgecj;qb9hmbkcbhea6hHinasc;WbfaHydbcA4cF8FGgOcFAaOcFA6EcdtfgOaOydbgOcefBdbaSaOcdtfaeBdbaHcxfhHaEaecefge9hmbkadak9RgOci9Uh9kdnalTmbcbhea8MhHinaHaeBdbaHclfhHalaecefge9hmbkkcbh0a9hcbalz:ljjjbh9maOcO9Uh9na9kce4h9oasydwh9pcbh8KcbhwdninaDaSawcdtfydbcx2fg3Idwg8Sac9Emea8Ka9k9pmeJFFuuhIdna9oaE9pmbaDaSa9ocdtfydbcx2fIdwJbb;aZNhIkdna8SaI9ETmba8San9ETmba8Ka9n0mdkdna9maQa3ydlgicdtg9qfydbgAfg9rRbba9maQa3ydbgLcdtg9sfydbgHfg9tRbbVmbaXaLfRbbh9udna9eaHcdtfgeclfydbgOaeydbgeSmbaOae9RhKa9paecitfheaaaAcx2fg8Lcwfh5a8Lclfh9vaaaHcx2fg8Acwfh9wa8Aclfh9xcbhHceh8Fdnindna8MaeydbcdtfydbgOaASmba8MaeclfydbcdtfydbgYaASmbaOaYSmbaaaYcx2fgYIdbaaaOcx2fgOIdbg8V:tg8Sa9xIdbaOIdlgR:tg8WNa8AIdba8V:tg8UaYIdlaR:tgIN:tg8Pa8Sa9vIdbaR:tg8XNa8LIdba8V:tg80aIN:tgRNaIa9wIdbaOIdwg8R:tg8YNa8WaYIdwa8R:tg8VN:tg8WaIa5Idba8R:tg81Na8Xa8VN:tgINa8Va8UNa8Ya8SN:tg8Ra8Va80Na81a8SN:tg8SNMMa8Pa8PNa8Wa8WNa8Ra8RNMMaRaRNaIaINa8Sa8SNMMN:rJbbj8:N9FmdkaecwfheaHcefgHaK6h8FaKaH9hmbkka8FceGTmba9ocefh9oxeka3cwfhHdndndndna9uc9:fPdebdkaLheina8MaecdtgefaiBdba8EaefydbgeaL9hmbxikkdnagahaha9sfydbaiSEa8Ea9sfydbgLcdtfydbgecu9hmba8Ea9qfydbheka8Ma9sfaiBdbaehika8MaLcdtfaiBdbka9tce86bba9rce86bbaHIdbg8Sanana8S9DEhna0cefh0cecda9uceSEa8Kfh8KkawcefgwaE9hmbkka0TmddnalTmbcbhKcbhiindna8MaicdtgefydbgOaiSmbaQaOcdtfydbh8FdnaiaQaefydb9hg3mbaqa8Fc8S2fgeaqaic8S2fgHIdbaeIdbMUdbaeaHIdlaeIdlMUdlaeaHIdwaeIdwMUdwaeaHIdxaeIdxMUdxaeaHIdzaeIdzMUdzaeaHIdCaeIdCMUdCaeaHIdKaeIdKMUdKaeaHId3aeId3MUd3aeaHIdaaeIdaMUdaaeaHId8KaeId8KMUd8KaeaHIdyaeIdyMUdyka8JTmbavaOc8S2fgeavaic8S2gwfgHIdbaeIdbMUdbaeaHIdlaeIdlMUdlaeaHIdwaeIdwMUdwaeaHIdxaeIdxMUdxaeaHIdzaeIdzMUdzaeaHIdCaeIdCMUdCaeaHIdKaeIdKMUdKaeaHId3aeId3MUd3aeaHIdaaeIdaMUdaaeaHId8KaeId8KMUd8KaeaHIdyaeIdyMUdya9iaO2hLarhHa8JhAinaHaLfgeaHaKfgOIdbaeIdbMUdbaeclfgYaOclfIdbaYIdbMUdbaecwfgYaOcwfIdbaYIdbMUdbaecxfgeaOcxfIdbaeIdbMUdbaHczfhHaAcufgAmbka3mbJbbbbJbbjZaqawfgeIdyg8S:va8SJbbbb9BEaeIdwaaa8Fcx2fgHIdwg8SNaeIdzaHIdbgINaeIdaMg8Va8VMMa8SNaeIdlaHIdlg8VNaeIdCa8SNaeId3Mg8Sa8SMMa8VNaeIdbaINaeIdxa8VNaeIdKMg8Sa8SMMaINaeId8KMMM:lNg8SaBaBa8S9DEhBkaKa9ifhKaicefgial9hmbkcbhHahheindnaeydbgOcuSmbdnaHa8MaOcdtgAfydbgO9hmbcuhOahaAfydbgAcuSmba8MaAcdtfydbhOkaeaOBdbkaeclfhealaHcefgH9hmbkcbhHagheindnaeydbgOcuSmbdnaHa8MaOcdtgAfydbgO9hmbcuhOagaAfydbgAcuSmba8MaAcdtfydbhOkaeaOBdbkaeclfhealaHcefgH9hmbkkaBana8JEhBcbhYabhecbhKindna8MaeydbcdtfydbgHa8MaeclfydbcdtfydbgOSmbaHa8MaecwfydbcdtfydbgASmbaOaASmbabaYcdtfgLaHBdbaLcwfaABdbaLclfaOBdbaYcifhYkaecxfheaKcifgKad6mbkdndna9cTmbaYak9nmba8ZaB9FTmbcbhdabhecbhHindnaoaCaeydbgOcdtfydbcdtfIdbaB9ETmbabadcdtfgAaOBdbaAclfaeclfydbBdbaAcwfaecwfydbBdbadcifhdkaecxfheaHcifgHaY6mbkJFFuuh8ZaJTmeaoheaJhHJFFuuh8SinaeIdbgIa8Sa8SaI9EEg8Va8SaIaB9EgOEh8Sa8Va8ZaOEh8ZaeclfheaHcufgHmbxdkkaYhdkadak0mbxdkkasclfabadalaQz:cjjjbkdndnadak0mbadhOxekdna9cmbadhOxekdna8Zac9FmbadhOxekina8ZJbb;aZNg8Saca8Sac9DEh8VJbbbbh8SdnaJTmbaoheaJhHinaeIdbgIa8SaIa8V9FEa8SaIa8S9EEh8SaeclfheaHcufgHmbkkcbhOabhecbhHindnaoaCaeydbgAcdtfydbcdtfIdba8V9ETmbabaOcdtfgYaABdbaYclfaeclfydbBdbaYcwfaecwfydbBdbaOcifhOkaecxfheaHcifgHad6mbkJFFuuh8ZdnaJTmbaoheaJhHJFFuuhIinaeIdbgRaIaIaR9EEg8PaIaRa8V9EgAEhIa8Pa8ZaAEh8ZaeclfheaHcufgHmbkkdnaOad9hmbadhOxdka8Sanana8S9DEhnaOak9nmeaOhda8Zac9FmbkkdnamcjjjjlGTmbazmbaOTmbcbhQabheinaXaeydbgAfRbbc3thKaecwfgLydbhHdndnahaAcdtg8FfydbaeclfgiydbgCSmbcbhYagaCcdtfydbaA9hmekcjjjj94hYkaeaKaYVaAVBdbaXaCfRbbc3thKdndnahaCcdtfydbaHSmbcbhYagaHcdtfydbaC9hmekcjjjj94hYkaiaKaYVaCVBdbaXaHfRbbc3thYdndnahaHcdtfydbaASmbcbhCaga8FfydbaH9hmekcjjjj94hCkaLaYaCVaHVBdbaecxfheaQcifgQaO6mbkkdnazTmbaOTmbaOheinabazabydbcdtfydbBdbabclfhbaecufgembkkdnaPTmbaPa83an:rNUdbkasyd2gecdtascxffc98fhHdninaeTmeaHydbcbyd;O1jjbH:bjjjbbaHc98fhHaecufhexbkkasc;W;qbf8KjjjjbaOk;Yieouabydlhvabydbclfcbaicdtz:ljjjbhoadci9UhrdnadTmbdnalTmbaehwadhDinaoalawydbcdtfydbcdtfgqaqydbcefBdbawclfhwaDcufgDmbxdkkaehwadhDinaoawydbcdtfgqaqydbcefBdbawclfhwaDcufgDmbkkdnaiTmbcbhDaohwinawydbhqawaDBdbawclfhwaqaDfhDaicufgimbkkdnadci6mbinaecwfydbhwaeclfydbhDaeydbhidnalTmbalawcdtfydbhwalaDcdtfydbhDalaicdtfydbhikavaoaicdtfgqydbcitfaDBdbavaqydbcitfawBdlaqaqydbcefBdbavaoaDcdtfgqydbcitfawBdbavaqydbcitfaiBdlaqaqydbcefBdbavaoawcdtfgwydbcitfaiBdbavawydbcitfaDBdlawawydbcefBdbaecxfhearcufgrmbkkabydbcbBdbk;Podvuv998Jjjjjbca9RgvcFFF;7rBd3av9cFFF;7;3FF:;Fb83dCavcFFF97Bdzav9cFFF;7FFF:;u83dwdnadTmbaicd4hodnabmbdnalTmbcbhrinaealarcdtfydbao2cdtfhwcbhiinavcCfaifgDawaifIdbgqaDIdbgkakaq9EEUdbavcwfaifgDaqaDIdbgkakaq9DEUdbaiclfgicx9hmbkarcefgrad9hmbxikkaocdthrcbhwincbhiinavcCfaifgDaeaifIdbgqaDIdbgkakaq9EEUdbavcwfaifgDaqaDIdbgkakaq9DEUdbaiclfgicx9hmbkaearfheawcefgwad9hmbxdkkdnalTmbcbhrinabarcx2fgiaealarcdtfydbao2cdtfgwIdbUdbaiawIdlUdlaiawIdwUdwcbhiinavcCfaifgDawaifIdbgqaDIdbgkakaq9EEUdbavcwfaifgDaqaDIdbgkakaq9DEUdbaiclfgicx9hmbkarcefgrad9hmbxdkkaocdthlcbhraehwinabarcx2fgiaearao2cdtfgDIdbUdbaiaDIdlUdlaiaDIdwUdwcbhiinavcCfaifgDawaifIdbgqaDIdbgkakaq9EEUdbavcwfaifgDaqaDIdbgkakaq9DEUdbaiclfgicx9hmbkawalfhwarcefgrad9hmbkkJbbbbavIdwavIdCgk:tgqaqJbbbb9DEgqavIdxavIdKgx:tgmamaq9DEgqavIdzavId3gm:tgPaPaq9DEhPdnabTmbadTmbJbbbbJbbjZaP:vaPJbbbb9BEhqinabaqabIdbak:tNUdbabclfgvaqavIdbax:tNUdbabcwfgvaqavIdbam:tNUdbabcxfhbadcufgdmbkkaPk8MbabaeadaialavcbcbcbcbcbaoarawaDz:bjjjbk8MbabaeadaialavaoarawaDaqakaxamaPz:bjjjbk:nCoDud99rue99lul998Jjjjjbc;Wb9Rgw8KjjjjbdndnarmbcbhDxekawcxfcbc;Kbz:ljjjb8Aawcuadcx2adc;v:Q;v:Qe0Ecbyd;S1jjbHjjjjbbgqBdxawceBd2aqaeadaicbz:djjjb8AawcuadcdtadcFFFFi0Egkcbyd;S1jjbHjjjjbbgxBdzawcdBd2adcd4adfhmceheinaegicetheaiam6mbkcbhPawcuaicdtgsaicFFFFi0Ecbyd;S1jjbHjjjjbbgzBdCawciBd2dndnar:ZgH:rJbbbZMgO:lJbbb9p9DTmbaO:Ohexekcjjjj94hekaicufhAc:bwhmcbhCadhXcbhQinaChLaeamgKcufaeaK9iEaPgDcefaeaD9kEhYdndnadTmbaYcuf:YhOaqhiaxheadhmindndnaiIdbaONJbbbZMg8A:lJbbb9p9DTmba8A:OhCxekcjjjj94hCkaCcCthCdndnaiclfIdbaONJbbbZMg8A:lJbbb9p9DTmba8A:OhExekcjjjj94hEkaEcqtaCVhCdndnaicwfIdbaONJbbbZMg8A:lJbbb9p9DTmba8A:OhExekcjjjj94hEkaeaCaEVBdbaicxfhiaeclfheamcufgmmbkazcFeasz:ljjjbh3cbh5cbh8Eindna3axa8EcdtfydbgCcm4aC7c:v;t;h;Ev2gics4ai7aAGgmcdtfgEydbgecuSmbaeaCSmbcehiina3amaifaAGgmcdtfgEydbgecuSmeaicefhiaeaC9hmbkkaEaCBdba5aecuSfh5a8Ecefg8Ead9hmbxdkkazcFeasz:ljjjb8Acbh5kaDaYa5ar0giEhPaLa5aiEhCdna5arSmbaYaKaiEgmaP9Rcd9imbdndnaQcl0mbdnaX:ZgOaL:Zg8A:taY:Yg8FaD:Y:tgaa8FaK:Y:tgha5:ZggaH:tNNNaOaH:tahNa8Aag:tNa8AaH:taaNagaO:tNM:va8FMJbbbZMgO:lJbbb9p9DTmbaO:Ohexdkcjjjj94hexekaPamfcd9Theka5aXaiEhXaQcefgQcs9hmekkdndnaCmbcihicbhDxekcbhiawakcbyd;S1jjbHjjjjbbg8EBdKawclBd2aPcuf:Yh8AdndnadTmbaqhiaxheadhmindndnaiIdba8ANJbbbZMgO:lJbbb9p9DTmbaO:OhCxekcjjjj94hCkaCcCthCdndnaiclfIdba8ANJbbbZMgO:lJbbb9p9DTmbaO:OhExekcjjjj94hEkaEcqtaCVhCdndnaicwfIdba8ANJbbbZMgO:lJbbb9p9DTmbaO:OhExekcjjjj94hEkaeaCaEVBdbaicxfhiaeclfheamcufgmmbkazcFeasz:ljjjbh3cbhDcbh5inaxa5cdtgYfydbgCcm4aC7c:v;t;h;Ev2gics4ai7hecbhidndnina3aeaAGgmcdtfgEydbgecuSmednaxaecdtgEfydbaCSmbaicefgiamfheaiaA9nmekka8EaEfydbhixekaEa5BdbaDhiaDcefhDka8EaYfaiBdba5cefg5ad9hmbkcuaDc32giaDc;j:KM;jb0EhexekazcFeasz:ljjjb8AcbhDcbhekawaecbyd;S1jjbHjjjjbbgeBd3awcvBd2aecbaiz:ljjjbhEavcd4hxdnadTmbdnalTmbaxcdth3a8EhCalheaqhmadhAinaEaCydbc32fgiamIdbaiIdbMUdbaiamclfIdbaiIdlMUdlaiamcwfIdbaiIdwMUdwaiaeIdbaiIdxMUdxaiaeclfIdbaiIdzMUdzaiaecwfIdbaiIdCMUdCaiaiIdKJbbjZMUdKaCclfhCaea3fheamcxfhmaAcufgAmbxdkka8EhmaqheadhCinaEamydbc32fgiaeIdbaiIdbMUdbaiaeclfIdbaiIdlMUdlaiaecwfIdbaiIdwMUdwaiaiIdxJbbbbMUdxaiaiIdzJbbbbMUdzaiaiIdCJbbbbMUdCaiaiIdKJbbjZMUdKamclfhmaecxfheaCcufgCmbkkdnaDTmbaEhiaDheinaiaiIdbJbbbbJbbjZaicKfIdbgO:vaOJbbbb9BEgONUdbaiclfgmaOamIdbNUdbaicwfgmaOamIdbNUdbaicxfgmaOamIdbNUdbaiczfgmaOamIdbNUdbaicCfgmaOamIdbNUdbaic3fhiaecufgembkkcbhCawcuaDcdtgYaDcFFFFi0Egicbyd;S1jjbHjjjjbbgeBdaawcoBd2awaicbyd;S1jjbHjjjjbbg3Bd8KaecFeaYz:ljjjbh5dnadTmbJbbjZJbbjZa8A:vaPceSEaoNgOaONh8Aaxcdthxalheina8Aaec;C1jjbalEgmIdwaEa8EydbgAc32fgiIdC:tgOaONamIdbaiIdx:tgOaONamIdlaiIdz:tgOaONMMNaqcwfIdbaiIdw:tgOaONaqIdbaiIdb:tgOaONaqclfIdbaiIdl:tgOaONMMMhOdndna5aAcdtgifgmydbcuSmba3aifIdbaO9ETmekamaCBdba3aifaOUdbka8Eclfh8EaeaxfheaqcxfhqadaCcefgC9hmbkkaba5aYz:kjjjb8AcrhikaicdthiinaiTmeaic98fgiawcxffydbcbyd;O1jjbH:bjjjbbxbkkawc;Wbf8KjjjjbaDk:Odieui99iu8Jjjjjbca9RgicFFF;7rBd3ai9cFFF;7;3FF:;Fb83dCaicFFF97Bdzai9cFFF;7FFF:;u83dwdndnaembJbbjFhlJbbjFhvJbbjFhoxekadcd4cdthrcbhwincbhdinaicCfadfgDabadfIdbglaDIdbgvaval9EEUdbaicwfadfgDalaDIdbgvaval9DEUdbadclfgdcx9hmbkabarfhbawcefgwae9hmbkaiIdzaiId3:thoaiIdxaiIdK:thvaiIdwaiIdC:thlkJbbbbalalJbbbb9DEglavaval9DEglaoaoal9DEk9DeeuabcFeaicdtz:ljjjbhlcbhbdnadTmbindnalaeydbcdtfgiydbcu9hmbaiabBdbabcefhbkaeclfheadcufgdmbkkabk9teiucbcbyd;W1jjbgeabcifc98GfgbBd;W1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik;LeeeudndnaeabVciGTmbabhixekdndnadcz9pmbabhixekabhiinaiaeydbBdbaiclfaeclfydbBdbaicwfaecwfydbBdbaicxfaecxfydbBdbaeczfheaiczfhiadc9Wfgdcs0mbkkadcl6mbinaiaeydbBdbaeclfheaiclfhiadc98fgdci0mbkkdnadTmbinaiaeRbb86bbaicefhiaecefheadcufgdmbkkabk;aeedudndnabciGTmbabhixekaecFeGc:b:c:ew2hldndnadcz9pmbabhixekabhiinaialBdbaicxfalBdbaicwfalBdbaiclfalBdbaiczfhiadc9Wfgdcs0mbkkadcl6mbinaialBdbaiclfhiadc98fgdci0mbkkdnadTmbinaiae86bbaicefhiadcufgdmbkkabk9teiucbcbyd;W1jjbgeabcrfc94GfgbBd;W1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik9:eiuZbhedndncbyd;W1jjbgdaecztgi9nmbcuheadai9RcFFifcz4nbcuSmekadhekcbabae9Rcifc98Gcbyd;W1jjbfgdBd;W1jjbdnadZbcztge9nmbadae9RcFFifcz4nb8Akk6eiucbhidnadTmbdninabRbbglaeRbbgv9hmeaecefheabcefhbadcufgdmbxdkkalav9Rhikaikk:bedbcjwk9Oeeebeebebbeeebebbbbbebebbbbbbbbbebbbdbbbbbbbebbbebbbdbbbbbbbbbbbeeeeebebbebbebebbbeebbbbbbbbbbbbbbbbbbbbbc;OwkxebbbdbbbjNbb'; // embed! wasm
+
+	var wasmpack = new Uint8Array([
+		32, 0, 65, 2, 1, 106, 34, 33, 3, 128, 11, 4, 13, 64, 6, 253, 10, 7, 15, 116, 127, 5, 8, 12, 40, 16, 19, 54, 20, 9, 27, 255, 113, 17, 42, 67,
+		24, 23, 146, 148, 18, 14, 22, 45, 70, 69, 56, 114, 101, 21, 25, 63, 75, 136, 108, 28, 118, 29, 73, 115,
+	]);
+
+	if (typeof WebAssembly !== 'object') {
+		return {
+			supported: false,
+		};
+	}
+
+	var instance;
+
+	var ready = WebAssembly.instantiate(unpack(wasm), {}).then(function (result) {
+		instance = result.instance;
+		instance.exports.__wasm_call_ctors();
+	});
+
+	function unpack(data) {
+		var result = new Uint8Array(data.length);
+		for (var i = 0; i < data.length; ++i) {
+			var ch = data.charCodeAt(i);
+			result[i] = ch > 96 ? ch - 97 : ch > 64 ? ch - 39 : ch + 4;
+		}
+		var write = 0;
+		for (var i = 0; i < data.length; ++i) {
+			result[write++] = result[i] < 60 ? wasmpack[result[i]] : (result[i] - 60) * 64 + result[++i];
+		}
+		return result.buffer.slice(0, write);
+	}
+
+	function assert(cond) {
+		if (!cond) {
+			throw new Error('Assertion failed');
+		}
+	}
+
+	function bytes(view) {
+		return new Uint8Array(view.buffer, view.byteOffset, view.byteLength);
+	}
+
+	function reorder(fun, indices, vertices) {
+		var sbrk = instance.exports.sbrk;
+		var ip = sbrk(indices.length * 4);
+		var rp = sbrk(vertices * 4);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		var indices8 = bytes(indices);
+		heap.set(indices8, ip);
+		var unique = fun(rp, ip, indices.length, vertices);
+		// heap may have grown
+		heap = new Uint8Array(instance.exports.memory.buffer);
+		var remap = new Uint32Array(vertices);
+		new Uint8Array(remap.buffer).set(heap.subarray(rp, rp + vertices * 4));
+		indices8.set(heap.subarray(ip, ip + indices.length * 4));
+		sbrk(ip - sbrk(0));
+
+		for (var i = 0; i < indices.length; ++i) indices[i] = remap[indices[i]];
+
+		return [remap, unique];
+	}
+
+	function maxindex(source) {
+		var result = 0;
+		for (var i = 0; i < source.length; ++i) {
+			var index = source[i];
+			result = result < index ? index : result;
+		}
+		return result;
+	}
+
+	function simplify(fun, indices, index_count, vertex_positions, vertex_count, vertex_positions_stride, target_index_count, target_error, options) {
+		var sbrk = instance.exports.sbrk;
+		var te = sbrk(4);
+		var ti = sbrk(index_count * 4);
+		var sp = sbrk(vertex_count * vertex_positions_stride);
+		var si = sbrk(index_count * 4);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(bytes(vertex_positions), sp);
+		heap.set(bytes(indices), si);
+		var result = fun(ti, si, index_count, sp, vertex_count, vertex_positions_stride, target_index_count, target_error, options, te);
+		// heap may have grown
+		heap = new Uint8Array(instance.exports.memory.buffer);
+		var target = new Uint32Array(result);
+		bytes(target).set(heap.subarray(ti, ti + result * 4));
+		var error = new Float32Array(1);
+		bytes(error).set(heap.subarray(te, te + 4));
+		sbrk(te - sbrk(0));
+		return [target, error[0]];
+	}
+
+	function simplifyAttr(
+		fun,
+		indices,
+		index_count,
+		vertex_positions,
+		vertex_count,
+		vertex_positions_stride,
+		vertex_attributes,
+		vertex_attributes_stride,
+		attribute_weights,
+		vertex_lock,
+		target_index_count,
+		target_error,
+		options
+	) {
+		var sbrk = instance.exports.sbrk;
+		var te = sbrk(4);
+		var ti = sbrk(index_count * 4);
+		var sp = sbrk(vertex_count * vertex_positions_stride);
+		var sa = sbrk(vertex_count * vertex_attributes_stride);
+		var sw = sbrk(attribute_weights.length * 4);
+		var si = sbrk(index_count * 4);
+		var vl = vertex_lock ? sbrk(vertex_count) : 0;
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(bytes(vertex_positions), sp);
+		heap.set(bytes(vertex_attributes), sa);
+		heap.set(bytes(attribute_weights), sw);
+		heap.set(bytes(indices), si);
+		if (vertex_lock) {
+			heap.set(bytes(vertex_lock), vl);
+		}
+		var result = fun(
+			ti,
+			si,
+			index_count,
+			sp,
+			vertex_count,
+			vertex_positions_stride,
+			sa,
+			vertex_attributes_stride,
+			sw,
+			attribute_weights.length,
+			vl,
+			target_index_count,
+			target_error,
+			options,
+			te
+		);
+		// heap may have grown
+		heap = new Uint8Array(instance.exports.memory.buffer);
+		var target = new Uint32Array(result);
+		bytes(target).set(heap.subarray(ti, ti + result * 4));
+		var error = new Float32Array(1);
+		bytes(error).set(heap.subarray(te, te + 4));
+		sbrk(te - sbrk(0));
+		return [target, error[0]];
+	}
+
+	function simplifyScale(fun, vertex_positions, vertex_count, vertex_positions_stride) {
+		var sbrk = instance.exports.sbrk;
+		var sp = sbrk(vertex_count * vertex_positions_stride);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(bytes(vertex_positions), sp);
+		var result = fun(sp, vertex_count, vertex_positions_stride);
+		sbrk(sp - sbrk(0));
+		return result;
+	}
+
+	function simplifyPoints(
+		fun,
+		vertex_positions,
+		vertex_count,
+		vertex_positions_stride,
+		vertex_colors,
+		vertex_colors_stride,
+		color_weight,
+		target_vertex_count
+	) {
+		var sbrk = instance.exports.sbrk;
+		var ti = sbrk(target_vertex_count * 4);
+		var sp = sbrk(vertex_count * vertex_positions_stride);
+		var sc = sbrk(vertex_count * vertex_colors_stride);
+		var heap = new Uint8Array(instance.exports.memory.buffer);
+		heap.set(bytes(vertex_positions), sp);
+		if (vertex_colors) {
+			heap.set(bytes(vertex_colors), sc);
+		}
+		var result = fun(ti, sp, vertex_count, vertex_positions_stride, sc, vertex_colors_stride, color_weight, target_vertex_count);
+		// heap may have grown
+		heap = new Uint8Array(instance.exports.memory.buffer);
+		var target = new Uint32Array(result);
+		bytes(target).set(heap.subarray(ti, ti + result * 4));
+		sbrk(ti - sbrk(0));
+		return target;
+	}
+
+	var simplifyOptions = {
+		LockBorder: 1,
+		Sparse: 2,
+		ErrorAbsolute: 4,
+		Prune: 8,
+		_InternalDebug: 1 << 30, // internal, don't use!
+	};
+
+	return {
+		ready: ready,
+		supported: true,
+
+		// set this to true to be able to use simplifyPoints and simplifyWithAttributes
+		// note that these functions are experimental and may change interface/behavior in a way that will require revising calling code
+		useExperimentalFeatures: false,
+
+		compactMesh: function (indices) {
+			assert(
+				indices instanceof Uint32Array || indices instanceof Int32Array || indices instanceof Uint16Array || indices instanceof Int16Array
+			);
+			assert(indices.length % 3 == 0);
+
+			var indices32 = indices.BYTES_PER_ELEMENT == 4 ? indices : new Uint32Array(indices);
+			return reorder(instance.exports.meshopt_optimizeVertexFetchRemap, indices32, maxindex(indices) + 1);
+		},
+
+		simplify: function (indices, vertex_positions, vertex_positions_stride, target_index_count, target_error, flags) {
+			assert(
+				indices instanceof Uint32Array || indices instanceof Int32Array || indices instanceof Uint16Array || indices instanceof Int16Array
+			);
+			assert(indices.length % 3 == 0);
+			assert(vertex_positions instanceof Float32Array);
+			assert(vertex_positions.length % vertex_positions_stride == 0);
+			assert(vertex_positions_stride >= 3);
+			assert(target_index_count >= 0 && target_index_count <= indices.length);
+			assert(target_index_count % 3 == 0);
+			assert(target_error >= 0);
+
+			var options = 0;
+			for (var i = 0; i < (flags ? flags.length : 0); ++i) {
+				assert(flags[i] in simplifyOptions);
+				assert(this.useExperimentalFeatures || flags[i] != 'Prune'); // set useExperimentalFeatures to use experimental flags like Prune
+				options |= simplifyOptions[flags[i]];
+			}
+
+			var indices32 = indices.BYTES_PER_ELEMENT == 4 ? indices : new Uint32Array(indices);
+			var result = simplify(
+				instance.exports.meshopt_simplify,
+				indices32,
+				indices.length,
+				vertex_positions,
+				vertex_positions.length / vertex_positions_stride,
+				vertex_positions_stride * 4,
+				target_index_count,
+				target_error,
+				options
+			);
+			result[0] = indices instanceof Uint32Array ? result[0] : new indices.constructor(result[0]);
+
+			return result;
+		},
+
+		simplifyWithAttributes: function (
+			indices,
+			vertex_positions,
+			vertex_positions_stride,
+			vertex_attributes,
+			vertex_attributes_stride,
+			attribute_weights,
+			vertex_lock,
+			target_index_count,
+			target_error,
+			flags
+		) {
+			assert(this.useExperimentalFeatures); // set useExperimentalFeatures to use this; note that this function is experimental and may change interface in a way that will require revising calling code
+			assert(
+				indices instanceof Uint32Array || indices instanceof Int32Array || indices instanceof Uint16Array || indices instanceof Int16Array
+			);
+			assert(indices.length % 3 == 0);
+			assert(vertex_positions instanceof Float32Array);
+			assert(vertex_positions.length % vertex_positions_stride == 0);
+			assert(vertex_positions_stride >= 3);
+			assert(vertex_attributes instanceof Float32Array);
+			assert(vertex_attributes.length % vertex_attributes_stride == 0);
+			assert(vertex_attributes_stride >= 0);
+			assert(vertex_lock == null || vertex_lock instanceof Uint8Array);
+			assert(vertex_lock == null || vertex_lock.length == vertex_positions.length / vertex_positions_stride);
+			assert(target_index_count >= 0 && target_index_count <= indices.length);
+			assert(target_index_count % 3 == 0);
+			assert(target_error >= 0);
+			assert(Array.isArray(attribute_weights));
+			assert(vertex_attributes_stride >= attribute_weights.length);
+			assert(attribute_weights.length <= 32);
+			for (var i = 0; i < attribute_weights.length; ++i) {
+				assert(attribute_weights[i] >= 0);
+			}
+
+			var options = 0;
+			for (var i = 0; i < (flags ? flags.length : 0); ++i) {
+				assert(flags[i] in simplifyOptions);
+				options |= simplifyOptions[flags[i]];
+			}
+
+			var indices32 = indices.BYTES_PER_ELEMENT == 4 ? indices : new Uint32Array(indices);
+			var result = simplifyAttr(
+				instance.exports.meshopt_simplifyWithAttributes,
+				indices32,
+				indices.length,
+				vertex_positions,
+				vertex_positions.length / vertex_positions_stride,
+				vertex_positions_stride * 4,
+				vertex_attributes,
+				vertex_attributes_stride * 4,
+				new Float32Array(attribute_weights),
+				vertex_lock ? new Uint8Array(vertex_lock) : null,
+				target_index_count,
+				target_error,
+				options
+			);
+			result[0] = indices instanceof Uint32Array ? result[0] : new indices.constructor(result[0]);
+
+			return result;
+		},
+
+		getScale: function (vertex_positions, vertex_positions_stride) {
+			assert(vertex_positions instanceof Float32Array);
+			assert(vertex_positions.length % vertex_positions_stride == 0);
+			assert(vertex_positions_stride >= 3);
+			return simplifyScale(
+				instance.exports.meshopt_simplifyScale,
+				vertex_positions,
+				vertex_positions.length / vertex_positions_stride,
+				vertex_positions_stride * 4
+			);
+		},
+
+		simplifyPoints: function (vertex_positions, vertex_positions_stride, target_vertex_count, vertex_colors, vertex_colors_stride, color_weight) {
+			assert(this.useExperimentalFeatures); // set useExperimentalFeatures to use this; note that this function is experimental and may change interface in a way that will require revising calling code
+			assert(vertex_positions instanceof Float32Array);
+			assert(vertex_positions.length % vertex_positions_stride == 0);
+			assert(vertex_positions_stride >= 3);
+			assert(target_vertex_count >= 0 && target_vertex_count <= vertex_positions.length / vertex_positions_stride);
+			if (vertex_colors) {
+				assert(vertex_colors instanceof Float32Array);
+				assert(vertex_colors.length % vertex_colors_stride == 0);
+				assert(vertex_colors_stride >= 3);
+				assert(vertex_positions.length / vertex_positions_stride == vertex_colors.length / vertex_colors_stride);
+				return simplifyPoints(
+					instance.exports.meshopt_simplifyPoints,
+					vertex_positions,
+					vertex_positions.length / vertex_positions_stride,
+					vertex_positions_stride * 4,
+					vertex_colors,
+					vertex_colors_stride * 4,
+					color_weight,
+					target_vertex_count
+				);
+			} else {
+				return simplifyPoints(
+					instance.exports.meshopt_simplifyPoints,
+					vertex_positions,
+					vertex_positions.length / vertex_positions_stride,
+					vertex_positions_stride * 4,
+					undefined,
+					0,
+					0,
+					target_vertex_count
+				);
+			}
+		},
+	};
+})();
+
+// export! MeshoptSimplifier
+if (typeof exports === 'object' && typeof module === 'object') module.exports = MeshoptSimplifier;
+else if (typeof define === 'function' && define['amd'])
+	define([], function () {
+		return MeshoptSimplifier;
+	});
+else if (typeof exports === 'object') exports['MeshoptSimplifier'] = MeshoptSimplifier;
+else (typeof self !== 'undefined' ? self : this).MeshoptSimplifier = MeshoptSimplifier;
+</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 const $=id=>document.getElementById(id),N=240,W=36,LAPS=2,T=THREE;
@@ -63,9 +441,14 @@ const CARS=[{n:'Street MK4',model:'car1.glb',by:'Black Snow (CC BY 4.0)',c:0x0f9
 {n:'Meteor RS',c:0xb87333,top:74,acc:33,cab:1.6,wing:1,price:3500},
 {n:'Zephyr X',c:0x15296b,top:82,acc:37,cab:1.4,H:1.62,f:.35,low:.9,price:5000},
 {n:'Molsheim W16',model:'car6.glb',by:'attix84work (CC BY-NC 4.0, reduced)',c:0xf2f0ea,top:90,acc:41,cab:1.3,H:1.58,f:.4,low:.88,wing:1,price:8000},
-{n:'Bavaria GT Heavy',model:'scene.gltf',by:'3D Cars Studio (CC BY 4.0)',heavy:1,as:1,c:0x7b3fe4,top:68,acc:29,cab:1.6,price:2000}];
+{n:'Bavaria GT Heavy',model:'bmw.glb',by:'3D Cars Studio (CC BY 4.0)',heavy:1,as:1,c:0x7b3fe4,top:68,acc:29,cab:1.6,price:2000}];
 let S={cash:500,own:[0],car:0,up:[0,0]},sel=0;
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('ttr')))}catch(e){}
+S.gm??=S.low?1:S.hd?4:3;S.an??=3;S.wx??=0;S.ctl??=0;S.low=S.gm<2;S.hd=S.gm>3;
+const AN=()=>[0,.35,.65,1][S.an];
+function lite(m,max){let total=0;const G=new Set;m.traverse(o=>{if(o.isMesh&&o.geometry.index)G.add(o.geometry)});G.forEach(g=>total+=g.index.count/3);if(total<=max)return;
+ G.forEach(g=>{const a=g.attributes.position,v=new Float32Array(a.count*3);for(let i=0;i<a.count;i++)v.set([a.getX(i),a.getY(i),a.getZ(i)],i*3);
+  const want=Math.max(3,Math.floor(g.index.count/3*max/total)*3);g.setIndex(new T.BufferAttribute(MeshoptSimplifier.simplify(new Uint32Array(g.index.array),v,3,want,S.gm<2?.08:.03)[0],1))})}
 S.up=CARS.map((_,i)=>S.up[i]||0);
 const save=()=>{try{localStorage.setItem('ttr',JSON.stringify(S))}catch(e){}};
 
@@ -228,10 +611,11 @@ function useModel(g,spec){
  if(e.car)return apply(g);
  e.wait.push(g);if(e.wait.length>1)return;
  if(!T.GLTFLoader){say('Model loader did not download. Check your internet and reload.');return}
- new T.GLTFLoader().load(url,file=>{
+ new T.GLTFLoader().load(url,async file=>{await MeshoptSimplifier.ready;
   const m=file.scene,seen=new Set;
+  lite(m,(url==='rival.glb'?[20,35,50,55,80,1e5]:[30,50,100,150,250,1e5])[S.gm]*1000);
   m.traverse(o=>{if(o.isMesh)for(const q of[].concat(o.material)){if(seen.has(q))continue;seen.add(q);
-   q.color.convertLinearToSRGB();for(const k of['map','emissiveMap'])if(q[k]){q[k].encoding=T.LinearEncoding;q.needsUpdate=true}}});
+   q.color.convertLinearToSRGB();for(const k of['map','emissiveMap'])if(q[k]){q[k].encoding=T.LinearEncoding;q[k].anisotropy=8;q.needsUpdate=true}}});
   let box=new T.Box3().setFromObject(m),size=box.getSize(new T.Vector3());
   const turned=new T.Group();turned.add(m);turned.rotation.y=(size.x>size.z?Math.PI/2:0)+(FLIP[url]?Math.PI:0);
   const fit=new T.Group();fit.add(turned);fit.scale.setScalar(4.9/Math.max(size.x,size.z));
@@ -296,7 +680,7 @@ function race(dt){
  f-=f*(K.g||boost?.05:.6)*dt;f=clamp(f,-14,top*1.3);if(!boost&&f>top)f=Math.max(top,f-60*dt);if(off&&f>top*.45)f-=(f-top*.45)*3*dt;
  const slide=K.d&&f>20;lat*=Math.exp(-m.grip*(slide?.25:1)*dt);
  me.vx=s*f+k*lat;me.vz=k*f-s*lat;me.x+=me.vx*dt;me.z+=me.vz*dt;
- me.h+=((K.l|0)-(K.r|0))*1.9*(slide?1.5:1)*clamp(f/15,-1,1)*dt;arcade(dt,f,boost,slide);
+ me.h+=clamp((K.l|0)-(K.r|0)+(K.x||0),-1,1)*1.9*(slide?1.5:1)*clamp(f/15,-1,1)*dt;arcade(dt,f,boost,slide);
  let d=i-me.prev;if(d>N/2)d-=N;if(d<-N/2)d+=N;if(Math.abs(d)<20){me.prog+=d;me.prev=i}
  for(const r of rivals){
   if(go)r.s+=r.sp*(.4+c.top/100)*(sel===1?.9:1)*dt/seg;
@@ -309,7 +693,7 @@ function race(dt){
  const lap=clamp(Math.floor(me.prog/N)+1,1,LAPS);
  $('info').textContent=`Lap ${lap}/${LAPS}, P${1+rivals.filter(r=>r.s>me.prog).length}/4, $${S.cash}`;
  $('spd').textContent=Math.round(Math.abs(f)*4)+' km/h';
- if(me.prog>=N*LAPS){const place=1+rivals.filter(r=>r.s>=N*LAPS).length,win=[1000,600,350,150][place-1];S.cash+=win;save();menu(`You finished ${['1st','2nd','3rd','4th'][place-1]} and won $${win}.`)}
+ if(me.prog>=N*LAPS){const place=1+rivals.filter(r=>r.s>=N*LAPS).length,win=[1000,600,350,150][place-1];S.cash+=win;save();const cm=careerDone(place);menu(cm+`You finished ${['1st','2nd','3rd','4th'][place-1]} and won $${win}.`)}
 }
 
 // optional photoscanned textures from an assets folder
@@ -359,11 +743,11 @@ o=(mix(vec3(dot(o,vec3(.3,.59,.11))),o,1.18)-.5)*1.08+.52;}
 gl_FragColor=vec4(o,1.);}`}),quad=new T.Scene(),quadCam=new T.OrthographicCamera(-1,1,1,-1,0,1);
 quad.add(new T.Mesh(new T.PlaneGeometry(2,2),rays));
 function draw(){
- wind.value=performance.now()/1000;mirMat.uniforms.time.value=wind.value;effects(wind.value);cam.updateMatrixWorld();const p=cam.position,d=cam.getWorldDirection(new T.Vector3()),size=R.getDrawingBufferSize(new T.Vector2());
+ wind.value=performance.now()/1000*AN();mirMat.uniforms.time.value=wind.value;effects(wind.value);cam.updateMatrixWorld();const p=cam.position,d=cam.getWorldDirection(new T.Vector3()),size=R.getDrawingBufferSize(new T.Vector2());
  for(const[o,s]of rings){o.position.x=Math.floor(p.x/s)*s;o.position.z=Math.floor(p.z/s)*s}
  if(scene.userData.q!==S.low){scene.userData.q=S.low;quality()}
  if(S.low){if(mirror)mirror.visible=false;R.setRenderTarget(null);occlude();R.render(scene,cam);return}
- const hero=state==='race'?me.m:show;if(hero&&(!isWorld()||S.hd)&&frame++%(S.hd?8:4)===0){hero.visible=false;if(grass)grass.visible=false;cube.position.copy(hero.position);cube.position.y+=1.2;cube.update(R,scene);hero.visible=true;if(grass)grass.visible=true}
+ const hero=state==='race'?me.m:show;if(hero&&(!isWorld()||S.hd)&&frame++%(S.hd?24:8)===0){hero.visible=false;if(grass)grass.visible=false;cube.position.copy(hero.position);cube.position.y+=1.2;cube.update(R,scene);hero.visible=true;if(grass)grass.visible=true}
  if(mirror&&isWorld()&&!S.hd)mirror.visible=false;
  else if(mirror){mirCam.position.set(p.x,.24-p.y,p.z);mirCam.up.set(0,-1,0);mirCam.lookAt(p.x+d.x,.24-p.y-d.y,p.z+d.z);mirCam.updateMatrixWorld();mirCam.projectionMatrix.copy(cam.projectionMatrix);
   texM.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(mirCam.projectionMatrix).multiply(mirCam.matrixWorldInverse);
@@ -493,10 +877,10 @@ function weather(dt){
  clock+=dt;const stormy=sel<2,u=stormU.st;
  if(clock>nextStorm){stormEnd=clock+10+Math.random()*10;nextStorm=stormEnd+10+Math.random()*20}
  u.value+=((stormy&&clock<stormEnd?1:0)-u.value)*Math.min(1,dt*.7);const s=stormy?u.value:0;
- gust.value=.3+.2*Math.sin(clock*.7)*Math.sin(clock*1.9)+s;
+ gust.value=(.3+.2*Math.sin(clock*.7)*Math.sin(clock*1.9)+s)*AN();
  const vx=gust.value*12,vz=gust.value*5;drift.x+=vx*dt;drift.z+=vz*dt;drift.y-=(sel===1?3:.5)*dt;
  flakeMat.uniforms.col.value.setHex(sel===1?0xffffff:0xd9ad6b);flakeMat.uniforms.sz.value=sel===1?90:55;
- stormU.col.value.setHex(sel===1?0xdde8f0:0xc99a5b);flakes.setDrawRange(0,(stormy?40+1800*s:0)*(S.low?.2:1)|0);
+ stormU.col.value.setHex(sel===1?0xdde8f0:0xc99a5b);flakes.setDrawRange(0,(stormy?40+1800*s:0)*(S.low?.2:1)*AN()|0);
  if(cloud.parent!==scene)scene.add(cloud);
  scene.fog.color.setHex(mood.fog||MAPS[sel].sky).lerp(stormU.col.value,s);scene.background.copy(scene.fog.color);
  scene.fog.near=330-270*s;scene.fog.far=1200-950*s;suns[0].intensity=mood.i*(1-.6*s);
@@ -522,7 +906,7 @@ function arcade(dt,f,boost,slide){
 
 // graphics setting
 let ratio=1;
-function pixels(){R.setPixelRatio(S.low?.75:S.hd?Math.min(devicePixelRatio,2):Math.min(devicePixelRatio,1.5));onresize();ratio=R.getPixelRatio();rays.uniforms.hdr.value=S.hd?1:0}
+function pixels(){R.setPixelRatio([.6,.75,1,Math.min(devicePixelRatio,1.5),Math.min(devicePixelRatio,2),Math.min(devicePixelRatio,2)][S.gm]);onresize();ratio=R.getPixelRatio();rays.uniforms.hdr.value=S.hd?1:0}
 function quality(){suns.forEach(l=>l.castShadow=!S.low);if(grass)grass.visible=!S.low;
  scene.traverse(o=>{if(o.isInstancedMesh&&!o.parent.userData.keep){o.userData.n=o.userData.n||o.count;o.count=S.low?o.userData.n*.3|0:o.userData.n}})}
 
@@ -531,7 +915,7 @@ const paintMenu=()=>{$('gfx').textContent='Graphics: '+(S.low?'Low':S.hd?'Ultra'
 function unlock(){S.admin=true;S.own=CARS.map((_,i)=>i);S.up=CARS.map(()=>3);S.cash=999999;save();menu('Admin on: everything is unlocked.')}
 $('gfx').onclick=()=>{if(S.low)S.low=S.hd=false;else if(S.hd){S.hd=false;S.low=true}else S.hd=true;save();pixels();paintMenu()};
 $('adm').onclick=()=>$('panel').hidden=!$('panel').hidden;
-$('ok').onclick=()=>$('code').value.trim().toUpperCase()==='APEX2026'?unlock():menu('Wrong code.');
+$('ok').onclick=()=>$('code').value.trim().toUpperCase()==='PROMIN'?unlock():menu('Wrong code.');
 $('all').onclick=unlock;
 $('inf').onclick=()=>{S.inf=!S.inf;save();paintMenu()};
 $('reset').onclick=()=>{Object.assign(S,{cash:500,own:[0],car:0,up:CARS.map(()=>0),admin:false,inf:false});pick=0;save();menu('Progress reset.')};
@@ -599,10 +983,10 @@ const sparks=new T.Points(fg,new T.ShaderMaterial({transparent:true,depthWrite:f
  fragmentShader:'varying vec4 c;void main(){gl_FragColor=vec4(c.rgb,c.a*smoothstep(.5,.1,length(gl_PointCoord-.5)));}'}));
 sparks.frustumCulled=false;
 let next=0,then=0,au,slow=0,count=0;
-function emit(p,color,up,grav){const i=next=(next+1)%FX,c=new T.Color(color);fp.set([p.x+Math.random()*.6-.3,p.y,p.z+Math.random()*.6-.3],i*3);fc.set([c.r,c.g,c.b],i*3);fa[i]=1;fv.set([Math.random()*4-2,up*(.5+Math.random()),Math.random()*4-2,grav],i*4)}
+function emit(p,color,up,grav){if(Math.random()>=AN())return;const i=next=(next+1)%FX,c=new T.Color(color);fp.set([p.x+Math.random()*.6-.3,p.y,p.z+Math.random()*.6-.3],i*3);fc.set([c.r,c.g,c.b],i*3);fa[i]=1;fv.set([Math.random()*4-2,up*(.5+Math.random()),Math.random()*4-2,grav],i*4)}
 function effects(t){
  const dt=Math.min(.05,t-then),s=state==='race'?Math.hypot(me.vx,me.vz):0;then=t;hud();
- slow+=dt;if(++count===60){if(!S.low&&slow>1.7&&ratio>1){ratio=Math.max(1,ratio-.25);R.setPixelRatio(ratio);onresize()}slow=count=0}
+ slow+=dt;if(++count===60){if(!S.low&&!S.hd&&slow>1.7&&ratio>1){ratio=Math.max(1,ratio-.25);R.setPixelRatio(ratio);onresize()}slow=count=0}
  if(sparks.parent!==scene)scene.add(sparks);
  if(state==='menu'&&show)show.userData.w.forEach(w=>w.rotation.x+=dt*3);
  if(s>10&&!me.y){const d=isWorld()?0:near(me.x,me.z)[1],wet=d<W/2&&puddle(me.x,me.z),off=d>W/2+1;
@@ -790,7 +1174,7 @@ function worldUpdate(dt,t){
  far.forEach(o=>o.rotation.y=Math.atan2(cam.position.x-o.position.x,cam.position.z-o.position.z));
  moon.position.copy(cam.position).addScaledVector(SUN,750);
  rainT-=dt;if(rainT<0){raining=!raining;rainT=(raining?22:18)+Math.random()*18}
- wet+=((raining?1:0)-wet)*Math.min(1,dt*.5);
+ wet+=((S.wx===2||S.wx===4?1:S.wx?0:raining?1:0)-wet)*Math.min(1,dt*.5);
  mirMat.uniforms.k.value=.22+wet*.75;
  scene.fog.near=260-160*wet;scene.fog.far=1100-550*wet;
  if(state==='race'&&wet>.5)$('info').textContent+=', Raining';
@@ -806,7 +1190,7 @@ function worldRace(dt){
  me.vx=s*f+k*lat;me.vz=k*f-s*lat;
  const nx=me.x+me.vx*dt,nz=me.z+me.vz*dt;
  if(open_(nx,nz)){me.x=nx;me.z=nz}else if(open_(nx,me.z)){me.x=nx;me.vz*=-.2}else if(open_(me.x,nz)){me.z=nz;me.vx*=-.2}else{me.vx*=-.3;me.vz*=-.3}
- me.h+=((K.l|0)-(K.r|0))*1.9*(slide?1.5:1)*clamp(f/15,-1,1)*dt;arcade(dt,f,boost,slide);view(dt,f);
+ me.h+=clamp((K.l|0)-(K.r|0)+(K.x||0),-1,1)*1.9*(slide?1.5:1)*clamp(f/15,-1,1)*dt;arcade(dt,f,boost,slide);view(dt,f);
  $('info').textContent=`Free roam, $${S.cash}`;$('spd').textContent=Math.round(Math.abs(f)*4)+' km/h'}
 function worldMap(c){const X=x=>60+x*.08,Z=z=>45+z*.08;c.fillStyle='#355';c.fillRect(X(-700),Z(-190),320*.08,380*.08);c.fillRect(X(380),Z(-190),320*.08,380*.08);c.fillRect(X(-380),45-2,760*.08,4);c.fillStyle='#fff';c.beginPath();c.arc(X(me.x),Z(me.z),3,0,7);c.fill()}
 
@@ -903,9 +1287,9 @@ function weatherBuild(){
  const mud=inst(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:new T.CanvasTexture(x.canvas),transparent:true,depthWrite:false,roughness:.25,polygonOffset:true,polygonOffsetFactor:-2}),mudSpots.map(([mx,mz],i)=>[mx,.165,mz,[7,1,4+hash(i,12)*2],0]));
  mud.userData.keep=1;mud.userData.noShadow=1;mud.visible=!!S.hd;weatherBuild.mud=mud}
 function weatherUpdate(dt,t){
- const u=sea.uniforms;u.t.value=t/1000;u.moon.value.copy(SUN);u.fogC.value.copy(scene.fog.color);u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far;
+ const u=sea.uniforms;u.t.value=t/1000*AN();u.moon.value.copy(SUN);u.fogC.value.copy(scene.fog.color);u.fogN.value=scene.fog.near;u.fogF.value=scene.fog.far;
  const d=drops.material.uniforms;d.t.value=t/1000;d.a.value=wet*.5;d.c.value.copy(cam.position);drops.visible=wet>.03;
- const ultra=!!S.hd&&wet>.05;splash.visible=ultra;splash.material.uniforms.a.value=wet*.8;weatherBuild.mud.visible=!!S.hd;
+ const ultra=!!S.hd&&wet>.05&&AN()>0;splash.visible=ultra;splash.material.uniforms.a.value=wet*.8;weatherBuild.mud.visible=!!S.hd;
  if(ultra){for(let i=0;i<SPL;i++){splashAge[i]+=dt*2.6;if(splashAge[i]>1){splashAge[i]=Math.random()*.2;const x=aim.x+Math.random()*44-22,z=aim.z+Math.random()*44-22;splashData.set([x,open_(x,z)?.2:-50,z],i*3)}}
   splash.geometry.attributes.position.needsUpdate=splash.geometry.attributes.age.needsUpdate=true}
  if(S.hd&&state==='race'&&Math.hypot(me.vx,me.vz)>8&&mudSpots.some(([x,z])=>Math.hypot(me.x-x,me.z-z)<3.5))for(const x of[-1,1])for(let k=0;k<3;k++)emit(me.m.localToWorld(new T.Vector3(x,.2,-1.7)),0x6b4526,6,16)}
@@ -1079,7 +1463,7 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(drag&&e.po
 const sus={p:0,pv:0,r:0,rv:0,f:0},baseView=view;
 view=function(dt,f){
  const a=dt?clamp((f-sus.f)/dt,-45,45):0;sus.f=f;
- const turning=((K.l|0)-(K.r|0))*Math.min(1,Math.abs(f)/40);
+ const turning=clamp((K.l|0)-(K.r|0)+(K.x||0),-1,1)*Math.min(1,Math.abs(f)/40);
  sus.pv+=((-a*.0014-sus.p)*90-sus.pv*9)*dt;sus.p+=sus.pv*dt;
  sus.rv+=((turning*.06-sus.r)*80-sus.rv*8)*dt;sus.r+=sus.rv*dt;
  const s=me.m.userData.shell;s.rotation.x=sus.p;s.rotation.z=sus.r;
@@ -1110,14 +1494,8 @@ for(const s of[player,clip])s.addEventListener('error',()=>{if(!s.getAttribute('
  let d=$('songerr');if(!d){d=document.body.appendChild(document.createElement('div'));d.id='songerr';d.style.cssText='position:fixed;left:8px;right:8px;top:45%;z-index:99;background:#900;color:#fff;padding:8px;text-align:center;pointer-events:none'}
  d.textContent='Cannot load '+f+'. Check it is uploaded next to index.html.';setTimeout(()=>d.textContent='',5000)});
 player.onended=()=>{track=(track+1)%TRACKS.length;load(track);if(on)player.play().catch(()=>{})};
-const note=document.body.appendChild(document.createElement('div'));
-note.style.cssText='position:fixed;left:8px;right:8px;top:55%;z-index:99;background:#000c;color:#fff;font:12px monospace;padding:6px;text-align:center;pointer-events:none';note.hidden=true;
-let why='',timer;
-mb.onclick=()=>{on=!on;why='';mb.textContent=on?'Mute':'Music';on?player.play().catch(e=>why=e.name):player.pause();
- clearInterval(timer);note.hidden=!on;let n=0;
- timer=setInterval(()=>{const s=player.currentSrc.split('/').pop()||'no file';
-  note.textContent=`v3 | ${s} | ${player.paused?'paused':'playing'} ${player.currentTime.toFixed(0)}s | ready ${player.readyState}/4 | error ${player.error?player.error.code:why||'none'}`;
-  if(++n>20||!on){clearInterval(timer);note.hidden=true}},500)};
+window.setSong=i=>{on=i>=0;if(on){track=i;load(i);player.play().catch(()=>{})}else player.pause()};
+mb.onclick=()=>openSet();
 $('go').addEventListener('click',()=>{if(primed)return;primed=true;clip.src=TRACKS[0][0];clip.muted=true;clip.play().then(()=>{if(edit<0)clip.pause();clip.muted=false}).catch(()=>{primed=false})});
 let turnNo=0,was=false;
 setInterval(()=>{const afk=state==='race'&&afkStart>0&&!document.hidden;
@@ -1127,6 +1505,110 @@ setInterval(()=>{const afk=state==='race'&&afkStart>0&&!document.hidden;
  else if(afk&&(clip.currentTime>=TRACKS[edit][2]||clip.ended)){clip.currentTime=TRACKS[edit][1];clip.play().catch(()=>{})}
  if(!afk&&on&&player.paused)player.play().catch(()=>{});
  was=afk},200);
+}
+</script>
+<style>
+#card{box-shadow:0 12px 40px #000a;max-width:560px}h1{font-style:italic;text-transform:uppercase;border-bottom:3px solid var(--acc);padding-bottom:6px}
+#card button{min-height:40px}#go{font-size:19px;text-transform:uppercase}#gfx{display:none}
+#set{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center}#set[hidden]{display:none}
+#set>div{background:#161512;color:#f6f1e7;border-top:4px solid #ff9f1c;border-radius:14px;padding:14px;width:min(92vw,380px);max-height:90vh;overflow:auto}
+#set label{display:flex;justify-content:space-between;align-items:center;margin:8px 0;gap:10px}#set select{flex:0 0 62%;padding:8px;background:#2a2823;color:#f6f1e7;border:1px solid #ff9f1c88;border-radius:8px}
+#joy{width:130px;height:130px;border-radius:50%;background:#1615127a;border:2px solid #ff9f1c;position:relative;touch-action:none}#joy i{position:absolute;left:40px;top:40px;width:50px;height:50px;border-radius:50%;background:#ff9f1c}
+#wx{position:fixed;inset:0;pointer-events:none}
+.rain{background:repeating-linear-gradient(100deg,transparent 0 23px,#cfe0ff38 24px,transparent 26px 41px);background-size:200px 200px;animation:fall .35s linear infinite}
+.snow{background:radial-gradient(#fff 2px,transparent 3px) 17px 9px/137px 113px,radial-gradient(#fffa 1px,transparent 2px) 40px 30px/89px 71px,radial-gradient(#fff8 1px,transparent 2px) 5px 50px/61px 97px;animation:drift 5s linear infinite}
+@keyframes fall{to{background-position:-40px 200px}}@keyframes drift{to{background-position:154px 461px,129px 385px,66px 438px}}
+</style>
+<div id="wx"></div><div id="set" hidden><div></div></div>
+<script>
+{
+const box=$('set'),card=box.firstChild;
+const rows=[['Graphics','gm',['Potato','Low','Mid','High','Ultra','Max']],['Music','song',['Off','Denise Funk','Brooklyn','Brooklyn slowed','Vision','Vision ultra slowed','Vision slowed']],
+ ['Weather','wx',['Auto','Clear','Rain','Fog','Storm','Snow']],['Animations','an',['None','Low','Mid','Full']],['Controls','ctl',['Buttons','Tilt phone','Joystick']]];
+let song=0;
+window.openSet=()=>{card.innerHTML='<h2>Settings</h2>';
+ for(const[name,key,list]of rows){const l=document.createElement('label'),s=document.createElement('select');l.textContent=name;l.append(s);card.append(l);
+  list.forEach((t,i)=>s.add(new Option(t,i)));s.value=key==='song'?song:S[key];
+  s.onchange=()=>{const v=+s.value;if(key==='song'){song=v;setSong(v-1);return}S[key]=v;save();if(key==='gm')location.reload();else controls()}}
+ const n=document.createElement('p');n.textContent='Changing graphics reloads the game.';const x=document.createElement('button');x.textContent='Done';x.onclick=()=>box.hidden=true;card.append(n,x);box.hidden=false};
+for(const[parent,ref]of[[$('hud'),$('quit')],[$('adm').parentNode,$('adm')]]){const b=document.createElement('button');b.textContent='Settings';b.onclick=openSet;parent.insertBefore(b,ref)}
+const left=$('pad').firstElementChild,joy=document.createElement('div');joy.id='joy';joy.innerHTML='<i></i>';left.append(joy);
+const knob=joy.firstChild,steer=e=>{const r=joy.getBoundingClientRect(),d=clamp((e.clientX-r.left-r.width/2)/45,-1,1);K.x=-d;knob.style.transform=`translateX(${d*40}px)`};
+joy.onpointerdown=e=>{joy.setPointerCapture(e.pointerId);steer(e)};joy.onpointermove=e=>{if(joy.hasPointerCapture(e.pointerId))steer(e)};
+joy.onpointerup=joy.onpointercancel=()=>{K.x=0;knob.style.transform=''};
+addEventListener('deviceorientation',e=>{if(S.ctl!==1||e.beta==null)return;const a=screen.orientation?screen.orientation.angle:window.orientation||0;
+ const t=a===90?e.beta:a===270||a===-90?-e.beta:e.gamma;K.x=-clamp(Math.abs(t)<3?0:t/25,-1,1)});
+function controls(){K.x=0;left.querySelectorAll('[data-k]').forEach(b=>b.style.display=S.ctl?'none':'');joy.style.display=S.ctl===2?'':'none'}
+controls();
+const baseWeather=weather;
+weather=function(dt){const w=S.wx;if(w)stormEnd=w===4?clock+9:0,nextStorm=clock+99;baseWeather(dt);
+ if(w===3){scene.fog.near=25;scene.fog.far=280}else if(w===4){scene.fog.near=50;scene.fog.far=450}
+ if(w===1||w===2||w===3)flakes.setDrawRange(0,0);
+ $('wx').className=state!=='race'||!AN()?'':w===2||w===4?'rain':w===5?'snow':''};
+}
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>#flash{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 25px #39b6ff;opacity:0;transition:opacity .15s}
+#set input{width:100%;box-sizing:border-box;padding:10px;margin:4px 0}#set button{margin:3px}#set button:disabled{opacity:.3}</style><div id="flash"></div>
+<script>
+{
+const box=$('set'),card=box.firstChild;
+const el=(t,text,fn,parent=card)=>{const e=document.createElement(t);if(text)e.textContent=text;if(fn)e.onclick=fn;parent.append(e);return e};
+const panel=title=>{card.innerHTML='';el('h2',title);box.hidden=false};
+// career: each map has Easy, Medium and Hard; win to unlock the next
+const LV=[['Easy',.85,300],['Medium',1,600],['Hard',1.14,1000]];let run=null;S.career??={};
+function career(){panel('Career');VENUES.slice(0,-1).forEach((v,i)=>{const row=el('p',v.title+' ');const done=S.career[i]|0;
+ LV.forEach(([n,m,prize],d)=>{const b=el('button',(d<done?'★ ':'')+n,()=>{box.hidden=true;venue=i;sel=v.t;build();$('go').click();rivals.forEach(r=>r.sp*=m);run={i,d}},row);b.disabled=d>done})});
+ el('button','Close',()=>box.hidden=true)}
+window.careerDone=place=>{const c=run;run=null;if(!c||place!==1||(S.career[c.i]|0)>c.d)return'';S.career[c.i]=c.d+1;S.cash+=LV[c.d][2];save();return`${LV[c.d][0]} cleared, +$${LV[c.d][2]}. `};
+$('go').addEventListener('click',()=>run=null);$('quit').addEventListener('click',()=>run=null);
+// login and one-time codes (codes live in the database, not in this file)
+let auth,db;try{firebase.initializeApp({apiKey:"AIzaSyBfJf7q-rMmOykcp0QEuNP95LOI2xTCtoM",authDomain:"tri-terrain-racer.firebaseapp.com",projectId:"tri-terrain-racer",appId:"1:929843961835:web:e14b316c0c5d4868ad43ae"});auth=firebase.auth();db=firebase.firestore()}catch(e){}
+function account(note=''){panel('Account');if(!auth){el('p','Sign-in needs internet. Reopen the game when online.');el('button','Close',()=>box.hidden=true);return}
+ const u=auth.currentUser,msg=el('p',u?'Signed in as '+u.email:note);
+ const fail=e=>msg.textContent=e.code||e.message;
+ if(u)el('button','Sign out',()=>auth.signOut().then(()=>account()));
+ else{const m=el('input'),w=el('input');m.type='email';m.placeholder='Email';w.type='password';w.placeholder='Password (6+ letters)';
+  const go=f=>auth[f](m.value.trim(),w.value).then(()=>account()).catch(fail);
+  el('button','Sign in',()=>go('signInWithEmailAndPassword'));el('button','Create account',()=>go('createUserWithEmailAndPassword'));
+  if(!window.Capacitor)el('button','Google',()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(()=>account()).catch(fail))}
+ el('button','Close',()=>box.hidden=true)}
+const unlock=()=>{S.admin=true;S.cash=999999;S.own=CARS.map((c,i)=>i);save();menu('Code accepted: everything is unlocked.')};
+const oldOk=$('ok').onclick;
+$('ok').onclick=async e=>{const code=$('code').value.trim().toUpperCase();if(!code||code==='PROMIN')return oldOk.call($('ok'),e);
+ if(!auth||!auth.currentUser)return account('Sign in first, then redeem your code.');
+ try{const ref=db.collection('codes').doc(code),uid=auth.currentUser.uid;
+  await db.runTransaction(async t=>{const d=await t.get(ref);if(!d.exists||d.data().usedBy!==null)throw 0;t.update(ref,{usedBy:uid})});unlock()}
+ catch(x){menu(x&&x.code==='unavailable'?'No internet. Try again.':'That code is wrong or already used.')}};
+for(const[n,f]of[['Career',career],['Account',()=>account()]]){const b=document.createElement('button');b.textContent=n;b.onclick=f;$('adm').parentNode.insertBefore(b,$('adm'))}
+// extra sounds, made live
+let ac,hiss;addEventListener('pointerdown',()=>{if(ac)return ac.resume();ac=new AudioContext();
+ const buf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=buf;src.loop=true;g.gain.value=0;src.connect(f);f.connect(g);g.connect(ac.destination);src.start();hiss={f,g}});
+const beep=(f,len,type='square',to=f)=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+ g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+len)};
+// nitro, wheelspin, surface spray, puddle and mud bumps
+let was={f:0,cd:0,cash:S.cash,boost:false,wet:false};const prev=view,V3=(a,y)=>new T.Vector3(me.x-Math.sin(me.h)*2.4+Math.cos(me.h)*a,me.m.position.y+y,me.z-Math.cos(me.h)*2.4-Math.sin(me.h)*a);
+view=function(dt,f){prev(dt,f);const v=Math.abs(f),boost=!!K.n&&nos>.01&&cd<=0,rev=cd>0&&K.g,drift=K.d&&v>15,brake=K.b&&f>15;
+ const wet=isWorld()?near&&puddle(me.x,me.z):S.wx===2||S.wx===4,mud=isWorld()&&mudSpots.some(([x,z])=>Math.hypot(me.x-x,me.z-z)<3.5);
+ const col=mud?0x5b3b22:wet?0x9fc4e8:S.wx===5||sel===1?0xffffff:sel===0?0xd9b06a:rev||drift||brake?0xbbb4a8:null;
+ if(col!==null&&(rev||drift||brake||((wet||mud)&&v>8)))for(const a of[-1,1])for(let k=0;k<3;k++)emit(V3(a+Math.random()-.5,.25),col,2+Math.random()*(wet||mud?6:3),wet||mud?14:4);
+ if(rev)me.m.userData.w?.forEach(w=>w.rotation.x+=25*dt);
+ if((wet||mud)&&v>8){if(!was.wet)beep(500,.3,'sawtooth',90);sus.pv+=(Math.random()-.5)*(mud?.5:.25);sus.rv+=(Math.random()-.5)*(mud?.4:.2)}
+ if(boost){for(let k=0;k<6;k++)emit(V3((k%2?.6:-.6),.45),k%3?0x49c6ff:0xffffff,Math.random()*2,1);cam.fov+=6;cam.updateProjectionMatrix();cam.position.x+=(Math.random()-.5)*.08;cam.position.y+=(Math.random()-.5)*.08}
+ if(boost&&!was.boost)beep(90,.6,'sawtooth',900);if(!boost&&was.boost)beep(1400,.25,'triangle',200);
+ if(was.f-v>12)beep(120,.35,'sawtooth',35);
+ if(S.cash===was.cash+50){beep(1200,.08);setTimeout(()=>beep(1800,.12),70)}
+ if(cd>0&&Math.ceil(cd)!==Math.ceil(was.cd))beep(520,.15);if(cd<=0&&was.cd>0)beep(1040,.4);
+ $('flash').style.opacity=boost&&AN()?.6:0;
+ if(hiss){const n=boost?.14:drift||brake?.09:(wet||mud||col!==null)&&v>8?.05:0;hiss.g.gain.setTargetAtTime(n,ac.currentTime,.08);hiss.f.frequency.value=boost?500:drift||brake?2200:900}
+ was={f:v,cd,cash:S.cash,boost,wet:wet||mud}};
+setInterval(()=>{if(state!=='race'){$('flash').style.opacity=0;hiss&&(hiss.g.gain.value=0)}},300);
+// richer interior: mirror, air vents, ambient strip, seats
+const baseCockpit=cockpit;cockpit=function(g){const r=baseCockpit(g);const add=(w,h,d,x,y,z,c)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);g.userData.cab.add(m)};
+ add(.34,.09,.03,0,1.62,.55,0x26343f);add(1.5,.012,.012,0,1.05,.62,0xff9f1c);for(const x of[-.55,.05,.3])add(.16,.06,.02,x,1.0,.6,0x0c0c0c);for(const x of[-.45,.45]){add(.5,.7,.14,x,.85,-.75,0x201a17);add(.26,.2,.12,x,1.3,-.78,0x201a17)}return r};
 }
 </script>
 </body></html>
