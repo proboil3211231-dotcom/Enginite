@@ -15,12 +15,14 @@ jobs:
       - run: |
           mkdir www assets
           cp *.html *.glb *.txt *.mp3 *.m4a www/
+          cp *.json www/ || true
           cp icon.png assets/logo.png
           npm init -y
           npm install @capacitor/core @capacitor/android
           npm install -D @capacitor/cli @capacitor/assets
           npx cap init "Car Game" com.example.cargame --web-dir www
           npx cap add android
+          cp google-services.json android/app/
           npx @capacitor/assets generate --android
           cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
