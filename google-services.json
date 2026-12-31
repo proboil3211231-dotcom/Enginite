@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "929843961835",
+    "project_id": "tri-terrain-racer",
+    "storage_bucket": "tri-terrain-racer.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:929843961835:android:e1c4746a94a1794ead43ae",
+        "android_client_info": {
+          "package_name": "com.example.cargame"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "929843961835-38ah14vt2tdeud2se6t961722i3j2saj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAbsmNsXElwFD-ieWXQtB1_qBBdQ8PrlaA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "929843961835-38ah14vt2tdeud2se6t961722i3j2saj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
